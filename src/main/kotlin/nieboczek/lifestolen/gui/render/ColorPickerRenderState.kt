@@ -1,18 +1,11 @@
 package nieboczek.lifestolen.gui.render
 
-import com.mojang.blaze3d.GpuFormat
-import com.mojang.blaze3d.PrimitiveTopology
-import com.mojang.blaze3d.pipeline.BlendFunction
-import com.mojang.blaze3d.pipeline.ColorTargetState
-import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.blaze3d.vertex.VertexConsumer
-import com.mojang.blaze3d.vertex.VertexFormat
+import com.mojang.renderpearl.api.GpuFormat
+import com.mojang.renderpearl.api.vertex.VertexFormat
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.render.TextureSetup
-import net.minecraft.client.renderer.BindGroupLayouts
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState
-import nieboczek.lifestolen.Lifestolen
 import org.joml.Matrix3x2f
 import kotlin.math.roundToInt
 
@@ -27,7 +20,7 @@ class ColorPickerRenderState(
     private val value: Float = 1f,
     private val scissorArea: ScreenRectangle? = null
 ) : GuiElementRenderState {
-    override fun pipeline() = colorPickerPipeline
+    override fun pipeline() = GuiRenderPipelines.colorPickerPipeline
     override fun textureSetup() = TextureSetup.noTexture()
     override fun scissorArea() = scissorArea
     override fun bounds() = ScreenRectangle(x0.toInt(), y0.toInt(), (x1 - x0).toInt(), (y1 - y0).toInt())
@@ -80,17 +73,6 @@ class ColorPickerRenderState(
             .addAttribute("UV1", GpuFormat.RG16_FLOAT)
             .addAttribute("LineWidth", GpuFormat.R32_FLOAT)
             .build()
-
-        val colorPickerPipeline = RenderPipelines.register(
-            RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
-                .withLocation(Lifestolen.identifier("pipeline/color_picker"))
-                .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
-                .withVertexShader(Lifestolen.identifier("core/color_picker"))
-                .withFragmentShader(Lifestolen.identifier("core/color_picker"))
-                .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
-                .withVertexBinding(0, format)
-                .withPrimitiveTopology(PrimitiveTopology.QUADS).build()
-        )
 
         const val TYPE_SV_SQUARE = 0
         const val TYPE_HUE_SLIDER = 1

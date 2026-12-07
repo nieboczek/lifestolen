@@ -1,19 +1,12 @@
 package nieboczek.lifestolen.gui.render
 
-import com.mojang.blaze3d.GpuFormat
-import com.mojang.blaze3d.PrimitiveTopology
-import com.mojang.blaze3d.pipeline.BlendFunction
-import com.mojang.blaze3d.pipeline.ColorTargetState
-import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.blaze3d.vertex.VertexConsumer
-import com.mojang.blaze3d.vertex.VertexFormat
+import com.mojang.renderpearl.api.GpuFormat
+import com.mojang.renderpearl.api.vertex.VertexFormat
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.render.TextureSetup
-import net.minecraft.client.renderer.BindGroupLayouts
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState
-import nieboczek.lifestolen.Lifestolen
 import org.joml.Matrix3x2f
 
 class RoundedRectRenderState(
@@ -27,7 +20,7 @@ class RoundedRectRenderState(
     private val radius: Float = 4f,
     private val scissorArea: ScreenRectangle? = null
 ) : GuiElementRenderState {
-    override fun pipeline() = roundedRectPipeline
+    override fun pipeline() = GuiRenderPipelines.roundedRectPipeline
     override fun textureSetup() = TextureSetup.noTexture()
     override fun scissorArea() = scissorArea
     override fun bounds() = ScreenRectangle(x0.toInt(), y0.toInt(), (x1 - x0).toInt(), (y1 - y0).toInt())
@@ -69,15 +62,5 @@ class RoundedRectRenderState(
             .addAttribute("UV0", GpuFormat.RG32_FLOAT).addAttribute("Color", GpuFormat.RGBA8_UNORM)
             .addAttribute("UV1", GpuFormat.RG16_FLOAT).addAttribute("UV2", GpuFormat.RG16_SINT)
             .addAttribute("LineWidth", GpuFormat.R32_FLOAT).addAttribute("Normal", GpuFormat.RGBA8_SNORM).build()
-
-        val roundedRectPipeline = RenderPipelines.register(
-            RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
-                .withLocation(Lifestolen.identifier("pipeline/rounded_rect"))
-                .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
-                .withVertexShader(Lifestolen.identifier("core/rounded_rect"))
-                .withFragmentShader(Lifestolen.identifier("core/rounded_rect"))
-                .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT)).withVertexBinding(0, format)
-                .withPrimitiveTopology(PrimitiveTopology.QUADS).build()
-        )
     }
 }

@@ -1,7 +1,6 @@
 package nieboczek.lifestolen.module
 
 import com.mojang.blaze3d.platform.InputConstants
-import com.mojang.blaze3d.platform.Window
 import net.minecraft.client.Minecraft
 import nieboczek.lifestolen.config.serializer.base.DoubleSerializer
 import nieboczek.lifestolen.config.serializer.base.FloatSerializer
@@ -30,13 +29,13 @@ abstract class Module(val name: String, val category: Category) {
     fun isEnabled() = enabled
     fun isDisabled() = !enabled
 
-    fun handleBindPress(window: Window) {
+    fun handleBindPress() {
         if (keybind <= 0) {
             bindHeld = false
             return
         }
 
-        val pressed = InputConstants.isKeyDown(window, keybind)
+        val pressed = InputConstants.isKeyDown(keybind)
         val shouldToggle = pressed && !bindHeld
         bindHeld = pressed
 

@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Pseudo
 @Mixin(LightDataAccess.class)
-public abstract class LightDataAccessMixin {
+public class LightDataAccessMixin {
     @Shadow
     @Final
     private BlockPos.MutableBlockPos pos;

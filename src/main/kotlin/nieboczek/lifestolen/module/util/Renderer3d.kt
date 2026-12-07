@@ -1,14 +1,14 @@
 package nieboczek.lifestolen.module.util
 
-import com.mojang.blaze3d.PrimitiveTopology
-import com.mojang.blaze3d.pipeline.DepthStencilState
-import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.blaze3d.pipeline.RenderTarget
-import com.mojang.blaze3d.platform.CompareOp
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.BufferBuilder
 import com.mojang.blaze3d.vertex.ByteBufferBuilder
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
+import com.mojang.renderpearl.api.pipeline.CompareOp
+import com.mojang.renderpearl.api.pipeline.DepthStencilState
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
+import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import net.minecraft.client.Camera
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.world.phys.AABB
@@ -117,7 +117,7 @@ object Renderer3d {
                     depthView,
                     OptionalDouble.empty()
                 ).use { pass ->
-                    pass.setPipeline(pipeline)
+                    pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline))
                     RenderSystem.bindDefaultUniforms(pass)
                     pass.setUniform("DynamicTransforms", dynamicTransforms)
                     pass.setVertexBuffer(0, vertexBuffer.slice())

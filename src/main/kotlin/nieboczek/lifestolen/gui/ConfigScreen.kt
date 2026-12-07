@@ -1,5 +1,6 @@
 package nieboczek.lifestolen.gui
 
+import com.mojang.blaze3d.platform.InputConstants
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
@@ -9,7 +10,6 @@ import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 import nieboczek.lifestolen.Lifestolen
 import nieboczek.lifestolen.gui.widget.*
-import org.lwjgl.glfw.GLFW
 import java.awt.Color
 
 class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.literal(Lifestolen.CLIENT_NAME)) {
@@ -59,7 +59,7 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
             return true
         }
 
-        if (event.key == GLFW.GLFW_KEY_F1) {
+        if (event.key == InputConstants.KEY_F1) {
             ScreenState.debugMode = !ScreenState.debugMode
             return true
         }
@@ -110,13 +110,13 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
     }
 
     override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
-        if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return true
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return true
         currentlyDragging?.drag(event.x, event.y)
         return true
     }
 
     override fun mouseReleased(event: MouseButtonEvent): Boolean {
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             currentlyDragging?.let {
                 it.dragging = false
                 currentlyDragging = null

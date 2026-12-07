@@ -1,5 +1,6 @@
 package nieboczek.lifestolen.gui.widget
 
+import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import nieboczek.lifestolen.gui.Fonts.font
 import nieboczek.lifestolen.gui.Fonts.fontSmall
@@ -7,11 +8,10 @@ import nieboczek.lifestolen.gui.render.rect
 import nieboczek.lifestolen.gui.render.roundedRect
 import nieboczek.lifestolen.gui.render.scissor
 import nieboczek.lifestolen.module.Module
-import org.lwjgl.glfw.GLFW
 
 class ModuleWidget(val live: Module, val settings: List<SettingWidget<*>>) : Widget(), Hoverable {
     val clickHandler = ClickableWidget { button ->
-        if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+        if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
             if (ScreenState.currentlyConfiguring == this) {
                 expanded = !expanded
             } else {
@@ -19,7 +19,7 @@ class ModuleWidget(val live: Module, val settings: List<SettingWidget<*>>) : Wid
                 expanded = true
                 ScreenState.currentlyConfiguring = this
             }
-        } else if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        } else if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             live.toggle()
         }
         Clickable.Action.NONE

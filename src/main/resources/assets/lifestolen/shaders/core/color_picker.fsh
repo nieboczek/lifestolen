@@ -1,11 +1,12 @@
 #version 330 core
+#extension GL_ARB_separate_shader_objects : require
 
-in vec2 texCoord0;
-in vec4 vertexColor;
-in vec2 halfSize;
-in float cornerRadius;
+layout(location = 0) in vec2 texCoord0;
+layout(location = 1) in vec4 vertexColor;
+layout(location = 2) in vec2 halfSize;
+layout(location = 3) in float cornerRadius;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 vec3 hsv2rgb(float h, float s, float v) {
     vec3 rgb = clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);

@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(VisGraph.class)
-public abstract class VisGraphMixin {
+public class VisGraphMixin {
     @Inject(method = "setOpaque", at = @At("HEAD"), cancellable = true)
     private void setOpaque(BlockPos pos, CallbackInfo ci) {
         if (XRayModule.INSTANCE.isEnabled()) ci.cancel();

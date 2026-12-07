@@ -3,7 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
-	id "org.jetbrains.kotlin.jvm" version "2.4.0"
+	id "org.jetbrains.kotlin.jvm" version "${kotlin_jvm_version}"
 }
 
 version = project.mod_version
@@ -24,10 +24,10 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
     implementation "net.fabricmc:fabric-language-kotlin:${project.fabric_kotlin_version}"
 
-    compileOnly "net.caffeinemc:sodium-fabric:0.9.1+mc26.2"
+    compileOnly "net.caffeinemc:sodium-fabric:${project.fabric_sodium_version}"
 
-    implementation "com.github.weisj:jsvg:2.1.0"
-    include "com.github.weisj:jsvg:2.1.0"
+    implementation "com.github.weisj:jsvg:${project.jsvg_version}"
+    include "com.github.weisj:jsvg:${project.jsvg_version}"
 }
 
 processResources {

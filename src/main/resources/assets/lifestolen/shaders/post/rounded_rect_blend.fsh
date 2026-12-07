@@ -1,4 +1,5 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
 uniform sampler2D InSampler;
 uniform sampler2D BlurSampler;
@@ -23,9 +24,9 @@ layout(std140) uniform RoundedRectConfig {
     int RectCount;
 };
 
-in vec2 texCoord;
+layout(location = 0) in vec2 texCoord;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 float roundedRectSDF(vec2 p, vec2 halfSize, float r) {
     vec2 d = abs(p) - halfSize + vec2(r);

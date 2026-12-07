@@ -25,7 +25,7 @@ object ScaffoldModule : Module("Scaffold", Category.MOVEMENT) {
 
         val placed = PlacementUtil.placeOnNeighbour(this, pos)
         if (placed) {
-            player.swing(InteractionHand.MAIN_HAND)
+            player.swing(InteractionHand.MAIN_HAND, player.mainHandItem.attackAnimation, false)
         }
     }
 

@@ -1,13 +1,14 @@
 #version 330 core
+#extension GL_ARB_separate_shader_objects : require
 
-in vec2 texCoord0;
-in vec4 vertexColor;
-in vec2 rectHalfSize;
-in float cornerRadius;
-in vec4 outlineColor;
-in float outlineWidth;
+layout(location = 0) in vec2 texCoord0;
+layout(location = 1) in vec4 vertexColor;
+layout(location = 2) in vec2 rectHalfSize;
+layout(location = 3) in float cornerRadius;
+layout(location = 4) in vec4 outlineColor;
+layout(location = 5) in float outlineWidth;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 void main() {
     vec2 p = texCoord0;

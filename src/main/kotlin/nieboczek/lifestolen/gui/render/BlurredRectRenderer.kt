@@ -1,10 +1,10 @@
 package nieboczek.lifestolen.gui.render
 
-import com.mojang.blaze3d.buffers.GpuBuffer
 import com.mojang.blaze3d.buffers.Std140Builder
 import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator
 import com.mojang.blaze3d.systems.RenderSystem
+import com.mojang.renderpearl.api.buffers.GpuBuffer
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.LevelTargetBundle
 import nieboczek.lifestolen.Lifestolen.identifier

@@ -25,7 +25,7 @@ object KillAuraModule : Module("Kill Aura", Category.COMBAT) {
         val target = queuedAttack
         if (target != null) {
             mc.gameMode!!.attack(player, target)
-            player.swing(InteractionHand.MAIN_HAND)
+            player.swing(InteractionHand.MAIN_HAND, player.mainHandItem.attackAnimation, false)
             queuedAttack = null
         }
     }

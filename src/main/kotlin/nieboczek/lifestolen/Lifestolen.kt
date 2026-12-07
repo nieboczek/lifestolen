@@ -8,7 +8,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.TitleScreen
 import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.Entity
-import nieboczek.lifestolen.Lifestolen.toggleKillSwitch
 import nieboczek.lifestolen.command.Commands
 import nieboczek.lifestolen.config.ClientConfig
 import nieboczek.lifestolen.config.ConfigManager
@@ -167,10 +166,9 @@ object Lifestolen : ClientModInitializer {
             toggleKillSwitchedModules()
         }
 
-        val window = mc.window
         for (module in modules) {
             if (module.enabled) module.tick()
-            if (noScreen) module.handleBindPress(window)
+            if (noScreen) module.handleBindPress()
         }
     }
 }

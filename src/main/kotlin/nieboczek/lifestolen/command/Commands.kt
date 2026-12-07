@@ -8,7 +8,6 @@ import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
 import nieboczek.lifestolen.Lifestolen
 import nieboczek.lifestolen.gui.notification.Notifications
-import org.lwjgl.glfw.GLFW
 
 object Commands {
     private val colorStyle = Style.EMPTY.withColor(0xBBAAE0)
@@ -159,7 +158,7 @@ object Commands {
                 module.keybind = keycode
 
                 val label =
-                    if (keycode == 0) "None" else InputConstants.Type.KEYSYM.getOrCreate(keycode).displayName.string
+                    if (keycode == 0) "None" else InputConstants.Type.KEYBOARD.getOrCreate(keycode).displayName.string
 
                 Notifications.add(
                     FormattedText.composite(
@@ -177,102 +176,101 @@ object Commands {
     ): FormattedText = if (bl) FormattedText.of(enabledText, greenStyle) else FormattedText.of(disabledText, redStyle)
 
     private fun parseKeycode(label: String) = when (val lowerCaseLabel = label.lowercase()) {
-        "space" -> GLFW.GLFW_KEY_SPACE
-        "shift", "lshift" -> GLFW.GLFW_KEY_LEFT_SHIFT
-        "rshift" -> GLFW.GLFW_KEY_RIGHT_SHIFT
-        "ctrl", "lctrl" -> GLFW.GLFW_KEY_LEFT_CONTROL
-        "rctrl" -> GLFW.GLFW_KEY_RIGHT_CONTROL
-        "alt", "lalt" -> GLFW.GLFW_KEY_LEFT_ALT
-        "ralt" -> GLFW.GLFW_KEY_RIGHT_ALT
-        "enter" -> GLFW.GLFW_KEY_ENTER
-        "tab" -> GLFW.GLFW_KEY_TAB
-        "backspace" -> GLFW.GLFW_KEY_BACKSPACE
-        "del", "delete" -> GLFW.GLFW_KEY_DELETE
-        "ins", "insert" -> GLFW.GLFW_KEY_INSERT
-        "home" -> GLFW.GLFW_KEY_HOME
-        "end" -> GLFW.GLFW_KEY_END
-        "pgup", "pageup" -> GLFW.GLFW_KEY_PAGE_UP
-        "pgdn", "pagedn", "pagedown" -> GLFW.GLFW_KEY_PAGE_DOWN
-        "up" -> GLFW.GLFW_KEY_UP
-        "down" -> GLFW.GLFW_KEY_DOWN
-        "left" -> GLFW.GLFW_KEY_LEFT
-        "right" -> GLFW.GLFW_KEY_RIGHT
-        "esc", "escape" -> GLFW.GLFW_KEY_ESCAPE
-        "caps", "capslock" -> GLFW.GLFW_KEY_CAPS_LOCK
-        "pause" -> GLFW.GLFW_KEY_PAUSE
-        "scrlk", "scrolllock" -> GLFW.GLFW_KEY_SCROLL_LOCK
-        ";" -> GLFW.GLFW_KEY_SEMICOLON
-        "'" -> GLFW.GLFW_KEY_APOSTROPHE
-        "\\" -> GLFW.GLFW_KEY_BACKSLASH
-        "/" -> GLFW.GLFW_KEY_SLASH
-        "[" -> GLFW.GLFW_KEY_LEFT_BRACKET
-        "]" -> GLFW.GLFW_KEY_RIGHT_BRACKET
-        "," -> GLFW.GLFW_KEY_COMMA
-        "." -> GLFW.GLFW_KEY_PERIOD
-        "-" -> GLFW.GLFW_KEY_MINUS
-        "=" -> GLFW.GLFW_KEY_EQUAL
-        "`" -> GLFW.GLFW_KEY_GRAVE_ACCENT
-        "f1" -> GLFW.GLFW_KEY_F1
-        "f2" -> GLFW.GLFW_KEY_F2
-        "f3" -> GLFW.GLFW_KEY_F3
-        "f4" -> GLFW.GLFW_KEY_F4
-        "f5" -> GLFW.GLFW_KEY_F5
-        "f6" -> GLFW.GLFW_KEY_F6
-        "f7" -> GLFW.GLFW_KEY_F7
-        "f8" -> GLFW.GLFW_KEY_F8
-        "f9" -> GLFW.GLFW_KEY_F9
-        "f10" -> GLFW.GLFW_KEY_F10
-        "f11" -> GLFW.GLFW_KEY_F11
-        "f12" -> GLFW.GLFW_KEY_F12
-        "f13" -> GLFW.GLFW_KEY_F13
-        "f14" -> GLFW.GLFW_KEY_F14
-        "f15" -> GLFW.GLFW_KEY_F15
-        "f16" -> GLFW.GLFW_KEY_F16
-        "f17" -> GLFW.GLFW_KEY_F17
-        "f18" -> GLFW.GLFW_KEY_F18
-        "f19" -> GLFW.GLFW_KEY_F19
-        "f20" -> GLFW.GLFW_KEY_F20
-        "f21" -> GLFW.GLFW_KEY_F21
-        "f22" -> GLFW.GLFW_KEY_F22
-        "f23" -> GLFW.GLFW_KEY_F23
-        "f24" -> GLFW.GLFW_KEY_F24
-        "f25" -> GLFW.GLFW_KEY_F25
-        "a" -> GLFW.GLFW_KEY_A
-        "b" -> GLFW.GLFW_KEY_B
-        "c" -> GLFW.GLFW_KEY_C
-        "d" -> GLFW.GLFW_KEY_D
-        "e" -> GLFW.GLFW_KEY_E
-        "f" -> GLFW.GLFW_KEY_F
-        "g" -> GLFW.GLFW_KEY_G
-        "h" -> GLFW.GLFW_KEY_H
-        "i" -> GLFW.GLFW_KEY_I
-        "j" -> GLFW.GLFW_KEY_J
-        "k" -> GLFW.GLFW_KEY_K
-        "l" -> GLFW.GLFW_KEY_L
-        "m" -> GLFW.GLFW_KEY_M
-        "n" -> GLFW.GLFW_KEY_N
-        "o" -> GLFW.GLFW_KEY_O
-        "p" -> GLFW.GLFW_KEY_P
-        "q" -> GLFW.GLFW_KEY_Q
-        "r" -> GLFW.GLFW_KEY_R
-        "s" -> GLFW.GLFW_KEY_S
-        "t" -> GLFW.GLFW_KEY_T
-        "u" -> GLFW.GLFW_KEY_U
-        "v" -> GLFW.GLFW_KEY_V
-        "w" -> GLFW.GLFW_KEY_W
-        "x" -> GLFW.GLFW_KEY_X
-        "y" -> GLFW.GLFW_KEY_Y
-        "z" -> GLFW.GLFW_KEY_Z
-        "0" -> GLFW.GLFW_KEY_0
-        "1" -> GLFW.GLFW_KEY_1
-        "2" -> GLFW.GLFW_KEY_2
-        "3" -> GLFW.GLFW_KEY_3
-        "4" -> GLFW.GLFW_KEY_4
-        "5" -> GLFW.GLFW_KEY_5
-        "6" -> GLFW.GLFW_KEY_6
-        "7" -> GLFW.GLFW_KEY_7
-        "8" -> GLFW.GLFW_KEY_8
-        "9" -> GLFW.GLFW_KEY_9
+        "space" -> InputConstants.KEY_SPACE
+        "shift", "lshift" -> InputConstants.KEY_LSHIFT
+        "rshift" -> InputConstants.KEY_RSHIFT
+        "ctrl", "lctrl" -> InputConstants.KEY_LCONTROL
+        "rctrl" -> InputConstants.KEY_RCONTROL
+        "alt", "lalt" -> InputConstants.KEY_LALT
+        "ralt" -> InputConstants.KEY_RALT
+        "enter", "return" -> InputConstants.KEY_RETURN
+        "tab" -> InputConstants.KEY_TAB
+        "backspace" -> InputConstants.KEY_BACKSPACE
+        "del", "delete" -> InputConstants.KEY_DELETE
+        "ins", "insert" -> InputConstants.KEY_INSERT
+        "home" -> InputConstants.KEY_HOME
+        "end" -> InputConstants.KEY_END
+        "pgup", "pageup" -> InputConstants.KEY_PAGEUP
+        "pgdn", "pagedn", "pagedown" -> InputConstants.KEY_PAGEDOWN
+        "up" -> InputConstants.KEY_UP
+        "down" -> InputConstants.KEY_DOWN
+        "left" -> InputConstants.KEY_LEFT
+        "right" -> InputConstants.KEY_RIGHT
+        "esc", "escape" -> InputConstants.KEY_ESCAPE
+        "caps", "capslock" -> InputConstants.KEY_CAPSLOCK
+        "pause" -> InputConstants.KEY_PAUSE
+        "scrlk", "scrolllock" -> InputConstants.KEY_SCROLLLOCK
+        ";" -> InputConstants.KEY_SEMICOLON
+        "'" -> InputConstants.KEY_APOSTROPHE
+        "\\" -> InputConstants.KEY_BACKSLASH
+        "/" -> InputConstants.KEY_SLASH
+        "[" -> InputConstants.KEY_LBRACKET
+        "]" -> InputConstants.KEY_RBRACKET
+        "," -> InputConstants.KEY_COMMA
+        "." -> InputConstants.KEY_PERIOD
+        "-" -> InputConstants.KEY_MINUS
+        "=" -> InputConstants.KEY_EQUALS
+        "`" -> InputConstants.KEY_GRAVE
+        "f1" -> InputConstants.KEY_F1
+        "f2" -> InputConstants.KEY_F2
+        "f3" -> InputConstants.KEY_F3
+        "f4" -> InputConstants.KEY_F4
+        "f5" -> InputConstants.KEY_F5
+        "f6" -> InputConstants.KEY_F6
+        "f7" -> InputConstants.KEY_F7
+        "f8" -> InputConstants.KEY_F8
+        "f9" -> InputConstants.KEY_F9
+        "f10" -> InputConstants.KEY_F10
+        "f11" -> InputConstants.KEY_F11
+        "f12" -> InputConstants.KEY_F12
+        "f13" -> InputConstants.KEY_F13
+        "f14" -> InputConstants.KEY_F14
+        "f15" -> InputConstants.KEY_F15
+        "f16" -> InputConstants.KEY_F16
+        "f17" -> InputConstants.KEY_F17
+        "f18" -> InputConstants.KEY_F18
+        "f19" -> InputConstants.KEY_F19
+        "f20" -> InputConstants.KEY_F20
+        "f21" -> InputConstants.KEY_F21
+        "f22" -> InputConstants.KEY_F22
+        "f23" -> InputConstants.KEY_F23
+        "f24" -> InputConstants.KEY_F24
+        "a" -> InputConstants.KEY_A
+        "b" -> InputConstants.KEY_B
+        "c" -> InputConstants.KEY_C
+        "d" -> InputConstants.KEY_D
+        "e" -> InputConstants.KEY_E
+        "f" -> InputConstants.KEY_F
+        "g" -> InputConstants.KEY_G
+        "h" -> InputConstants.KEY_H
+        "i" -> InputConstants.KEY_I
+        "j" -> InputConstants.KEY_J
+        "k" -> InputConstants.KEY_K
+        "l" -> InputConstants.KEY_L
+        "m" -> InputConstants.KEY_M
+        "n" -> InputConstants.KEY_N
+        "o" -> InputConstants.KEY_O
+        "p" -> InputConstants.KEY_P
+        "q" -> InputConstants.KEY_Q
+        "r" -> InputConstants.KEY_R
+        "s" -> InputConstants.KEY_S
+        "t" -> InputConstants.KEY_T
+        "u" -> InputConstants.KEY_U
+        "v" -> InputConstants.KEY_V
+        "w" -> InputConstants.KEY_W
+        "x" -> InputConstants.KEY_X
+        "y" -> InputConstants.KEY_Y
+        "z" -> InputConstants.KEY_Z
+        "0" -> InputConstants.KEY_0
+        "1" -> InputConstants.KEY_1
+        "2" -> InputConstants.KEY_2
+        "3" -> InputConstants.KEY_3
+        "4" -> InputConstants.KEY_4
+        "5" -> InputConstants.KEY_5
+        "6" -> InputConstants.KEY_6
+        "7" -> InputConstants.KEY_7
+        "8" -> InputConstants.KEY_8
+        "9" -> InputConstants.KEY_9
         else -> {
             try {
                 val stripped = lowerCaseLabel.removePrefix("key")

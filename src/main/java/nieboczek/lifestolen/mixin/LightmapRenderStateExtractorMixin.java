@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(LightmapRenderStateExtractor.class)
-public abstract class LightmapRenderStateExtractorMixin {
+public class LightmapRenderStateExtractorMixin {
     @ModifyVariable(method = "extract", at = @At(value = "STORE"), name = "brightnessOption")
     private float extract(float brightnessOption) {
         var xRay = XRayModule.INSTANCE;

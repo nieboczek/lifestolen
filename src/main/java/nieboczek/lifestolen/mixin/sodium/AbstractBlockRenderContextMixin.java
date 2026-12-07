@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Pseudo
 @Mixin(AbstractBlockRenderContext.class)
-public abstract class AbstractBlockRenderContextMixin {
+public class AbstractBlockRenderContextMixin {
     @Shadow
     protected BlockState state;
 

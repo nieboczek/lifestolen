@@ -17,7 +17,6 @@ import nieboczek.lifestolen.gui.widget.ScreenState.OUTLINE_COLOR
 import nieboczek.lifestolen.gui.widget.ScreenState.OUTLINE_WIDTH
 import nieboczek.lifestolen.gui.widget.ScreenState.lerpColor
 import nieboczek.lifestolen.gui.widget.ScreenState.lerpOutlineColor
-import org.lwjgl.glfw.GLFW
 import java.awt.Color
 import kotlin.math.max
 import kotlin.math.round
@@ -181,7 +180,7 @@ class KeybindSettingWidget(setting: KeybindSetting) : SettingWidget<Int>(setting
         graphics.roundedRect(ax, ay, width, height, 0, outlineColor, OUTLINE_WIDTH, 3f)
 
         val text =
-            if (recording) "..." else if (live.value == 0) "None" else InputConstants.Type.KEYSYM.getOrCreate(live.value).displayName.string
+            if (recording) "..." else if (live.value == 0) "None" else InputConstants.Type.KEYBOARD.getOrCreate(live.value).displayName.string
         val textX = ax + ((width - fontExtraSmall.width(text)) / 2)
         val textY = y + (FONT_SMALL_HEIGHT / 2) - (FONT_EXTRA_SMALL_HEIGHT / 2)
         val color = lerpColor(0xDDCCCCCC.toInt(), 0xDDFFFFFF.toInt(), hoverProgress)
@@ -191,7 +190,7 @@ class KeybindSettingWidget(setting: KeybindSetting) : SettingWidget<Int>(setting
     }
 
     override fun click(button: Int): Clickable.Action {
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             recording = true
             return Clickable.Action.CAPTURE_KEY
         }
@@ -199,7 +198,7 @@ class KeybindSettingWidget(setting: KeybindSetting) : SettingWidget<Int>(setting
     }
 
     override fun captureKey(key: Int): KeyCapturer.Action {
-        live.value = if (key == GLFW.GLFW_KEY_ESCAPE) 0 else key
+        live.value = if (key == InputConstants.KEY_ESCAPE) 0 else key
         recording = false
         return KeyCapturer.Action.STOP_CAPTURING
     }
@@ -327,7 +326,7 @@ class NumberSettingWidget<T : Comparable<T>>(val setting: NumberSetting<T>) : Se
     }
 
     override fun click(button: Int): Clickable.Action {
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             capturing = true
             return Clickable.Action.CAPTURE_KEY
         }
@@ -335,9 +334,8 @@ class NumberSettingWidget<T : Comparable<T>>(val setting: NumberSetting<T>) : Se
     }
 
     override fun captureKey(key: Int): KeyCapturer.Action {
-        @Suppress("KotlinConstantConditions")
         when (key) {
-            GLFW.GLFW_KEY_ENTER -> {
+            InputConstants.KEY_RETURN -> {
                 try {
                     val value = @Suppress("unchecked_cast") run {
                         when (setting.value) {
@@ -355,29 +353,29 @@ class NumberSettingWidget<T : Comparable<T>>(val setting: NumberSetting<T>) : Se
                 return KeyCapturer.Action.STOP_CAPTURING
             }
 
-            GLFW.GLFW_KEY_ESCAPE -> {
+            InputConstants.KEY_ESCAPE -> {
                 tempStrVal = ""
                 capturing = false
                 return KeyCapturer.Action.STOP_CAPTURING
             }
 
-            GLFW.GLFW_KEY_BACKSPACE -> tempStrVal = tempStrVal.substring(0, tempStrVal.length - 1)
+            InputConstants.KEY_BACKSPACE -> tempStrVal = tempStrVal.substring(0, tempStrVal.length - 1)
 
             in Int.MIN_VALUE..Int.MAX_VALUE if tempStrVal.length >= 40 -> {}
 
             // kotlin throws a warning even though these are reachable
-            GLFW.GLFW_KEY_PERIOD if live.value !is Int && '.' !in tempStrVal -> tempStrVal += '.'
-            GLFW.GLFW_KEY_MINUS if tempStrVal.isEmpty() -> tempStrVal += '-'
-            GLFW.GLFW_KEY_0 -> tempStrVal += '0'
-            GLFW.GLFW_KEY_1 -> tempStrVal += '1'
-            GLFW.GLFW_KEY_2 -> tempStrVal += '2'
-            GLFW.GLFW_KEY_3 -> tempStrVal += '3'
-            GLFW.GLFW_KEY_4 -> tempStrVal += '4'
-            GLFW.GLFW_KEY_5 -> tempStrVal += '5'
-            GLFW.GLFW_KEY_6 -> tempStrVal += '6'
-            GLFW.GLFW_KEY_7 -> tempStrVal += '7'
-            GLFW.GLFW_KEY_8 -> tempStrVal += '8'
-            GLFW.GLFW_KEY_9 -> tempStrVal += '9'
+            InputConstants.KEY_PERIOD if live.value !is Int && '.' !in tempStrVal -> tempStrVal += '.'
+            InputConstants.KEY_MINUS if tempStrVal.isEmpty() -> tempStrVal += '-'
+            InputConstants.KEY_0 -> tempStrVal += '0'
+            InputConstants.KEY_1 -> tempStrVal += '1'
+            InputConstants.KEY_2 -> tempStrVal += '2'
+            InputConstants.KEY_3 -> tempStrVal += '3'
+            InputConstants.KEY_4 -> tempStrVal += '4'
+            InputConstants.KEY_5 -> tempStrVal += '5'
+            InputConstants.KEY_6 -> tempStrVal += '6'
+            InputConstants.KEY_7 -> tempStrVal += '7'
+            InputConstants.KEY_8 -> tempStrVal += '8'
+            InputConstants.KEY_9 -> tempStrVal += '9'
         }
         return KeyCapturer.Action.NONE
     }
@@ -429,7 +427,7 @@ class BooleanSettingWidget(setting: BooleanSetting) : SettingWidget<Boolean>(set
     }
 
     override fun click(button: Int): Clickable.Action {
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) live.value = !live.value
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) live.value = !live.value
         return Clickable.Action.NONE
     }
 

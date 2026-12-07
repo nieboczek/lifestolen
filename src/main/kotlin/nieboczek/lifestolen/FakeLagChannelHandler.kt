@@ -18,7 +18,7 @@ class FakeLagChannelHandler : ChannelDuplexHandler() {
     companion object {
         val flushOnTypes: Set<PacketType<*>> = setOf(
             GamePacketTypes.SERVERBOUND_INTERACT,
-            GamePacketTypes.SERVERBOUND_SWING,
+            GamePacketTypes.SERVERBOUND_PUNCH,
             GamePacketTypes.SERVERBOUND_USE_ITEM_ON,
             GamePacketTypes.SERVERBOUND_USE_ITEM,
             GamePacketTypes.SERVERBOUND_PLAYER_ACTION,

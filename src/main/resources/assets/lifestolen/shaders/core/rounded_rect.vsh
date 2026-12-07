@@ -1,12 +1,13 @@
 #version 330 core
+#extension GL_ARB_separate_shader_objects : require
 
-in vec3 Position;
-in vec2 UV0;
-in vec4 Color;
-in vec2 UV1;
-in ivec2 UV2;
-in float LineWidth;
-in vec4 Normal;
+layout(location = 0) in vec3 Position;
+layout(location = 1) in vec2 UV0;
+layout(location = 2) in vec4 Color;
+layout(location = 3) in vec2 UV1;
+layout(location = 4) in ivec2 UV2;
+layout(location = 5) in float LineWidth;
+layout(location = 6) in vec4 Normal;
 
 layout (std140) uniform DynamicTransforms {
     mat4 ModelViewMat;
@@ -19,17 +20,17 @@ layout (std140) uniform Projection {
     mat4 ProjMat;
 };
 
-out vec2 texCoord0;
-out vec4 vertexColor;
-out vec2 rectHalfSize;
-out float cornerRadius;
-out vec4 outlineColor;
-out float outlineWidth;
+layout(location = 0) out vec2 texCoord0;
+layout(location = 1) out vec4 vertexColor;
+layout(location = 2) out vec2 rectHalfSize;
+layout(location = 3) out float cornerRadius;
+layout(location = 4) out vec4 outlineColor;
+layout(location = 5) out float outlineWidth;
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
     texCoord0 = UV0;
-    vertexColor = Color * ColorModulator;
+    vertexColor = Color;
     rectHalfSize = UV1;
     cornerRadius = LineWidth;
     outlineColor = Normal;

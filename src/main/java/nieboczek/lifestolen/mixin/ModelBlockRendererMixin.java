@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(ModelBlockRenderer.class)
-public abstract class ModelBlockRendererMixin {
+public class ModelBlockRendererMixin {
     @ModifyExpressionValue(
         method = "tesselateBlock", // nice spelling Mojang
         at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/block/ModelBlockRenderer;ambientOcclusion:Z", opcode = Opcodes.GETFIELD)

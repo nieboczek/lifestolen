@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(Block.class)
-public abstract class BlockMixin {
+public class BlockMixin {
     @ModifyReturnValue(method = "shouldRenderFace", at = @At("RETURN"))
     private static boolean shouldRenderFace(boolean original, BlockState state, BlockState neighborState, Direction direction) {
         var xRay = XRayModule.INSTANCE;

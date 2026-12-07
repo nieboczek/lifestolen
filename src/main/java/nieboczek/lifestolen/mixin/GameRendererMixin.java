@@ -1,5 +1,6 @@
 package nieboczek.lifestolen.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.CrossFrameResourcePool;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -11,11 +12,10 @@ import nieboczek.lifestolen.Lifestolen;
 import nieboczek.lifestolen.gui.render.BlurredRectRenderer;
 import nieboczek.lifestolen.module.FreeCamModule;
 import nieboczek.lifestolen.module.TracersModule;
-import nieboczek.lifestolen.module.util.RotationUtil;
 import nieboczek.lifestolen.module.util.Renderer3d;
+import nieboczek.lifestolen.module.util.RotationUtil;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
-import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -43,14 +43,18 @@ public class GameRendererMixin {
 
     @Inject(
             method = "renderLevel",
-            at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/level/CameraEntityRenderState;isSleeping:Z", opcode = Opcodes.GETFIELD)
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/LevelRenderer;render(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;ZLnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Lorg/joml/Vector4f;ZZ)V",
+                    shift = At.Shift.AFTER
+            )
     )
-    void renderLevel(DeltaTracker deltaTracker, CallbackInfo ci) {
+    void renderLevel(CallbackInfo ci, @Local(name = "worldPartialTicks") float worldPartialTicks) {
         Lifestolen mod = Lifestolen.INSTANCE;
         if (mod.getKillSwitch()) return;
 
         Renderer3d renderer = Renderer3d.INSTANCE;
-        renderer.setTickDelta(deltaTracker.getGameTimeDeltaPartialTick(false));
+        renderer.setTickDelta(worldPartialTicks);
         renderer.setCamera(mainCamera);
         renderer.setViewMatrix(new Matrix4f().rotation(mainCamera.rotation().conjugate(new Quaternionf())));
         renderer.beginFrame(mainRenderTarget, mainCamera);
