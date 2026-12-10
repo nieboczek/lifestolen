@@ -3,6 +3,9 @@
   "package": "nieboczek.lifestolen.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "baritone.SettingsUtilMixin",
+    "baritone.NoDirectoryCreationMixin",
+    "baritone.ChatKillSwitchMixin",
     "BlockMixin",
     "CameraMixin",
     "ChatScreenMixin",

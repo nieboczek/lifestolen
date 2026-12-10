@@ -1,5 +1,7 @@
 package nieboczek.lifestolen
 
+import baritone.api.BaritoneAPI
+import baritone.api.utils.SettingsUtil
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
@@ -88,10 +90,12 @@ object Lifestolen : ClientModInitializer {
     /** Omits function calls that might require a player, unlike [toggleKillSwitch] */
     fun toggleKillSwitchInMenu() {
         killSwitch = !killSwitch
+        syncBaritone()
     }
 
     fun toggleKillSwitch() {
         killSwitch = !killSwitch
+        syncBaritone()
         toggleKillSwitchedModules()
     }
 
@@ -146,10 +150,41 @@ object Lifestolen : ClientModInitializer {
 
         log.info("Loaded {} modules", modules.size)
         cfg = ConfigManager.loadConfig()
+
+        loadBaritoneSettings()
+        syncBaritone()
         Fonts.load()
     }
 
+    private fun syncBaritone() {
+        if (killSwitch) BaritoneAPI.getProvider().allBaritones.forEach { it.pathingBehavior.cancelEverything() }
+    }
+
+    private fun loadBaritoneSettings() {
+        val settings = BaritoneAPI.getSettings()
+        settings.logger.value = { message -> Notifications.add(message) }
+
+        for (line in cfg.baritoneSettings.lineSequence()) {
+            val separator = line.indexOfFirst { it.isWhitespace() }
+            if (separator <= 0) continue
+
+            val name = line.substring(0, separator).lowercase()
+            val value = line.substring(separator).trimStart()
+            try {
+                SettingsUtil.parseAndApply(settings, name, value)
+            } catch (e: Exception) {
+                log.warn("Failed to apply Baritone setting: {}", line, e)
+            }
+        }
+    }
+
+    private fun saveBaritoneSettings() {
+        cfg.baritoneSettings = SettingsUtil.modifiedSettings(BaritoneAPI.getSettings())
+            .joinToString("\n") { SettingsUtil.settingToString(it) }
+    }
+
     private fun clientStopping() {
+        saveBaritoneSettings()
         ConfigManager.saveConfig()
     }
 
