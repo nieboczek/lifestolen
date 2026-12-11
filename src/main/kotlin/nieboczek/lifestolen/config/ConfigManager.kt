@@ -2,11 +2,11 @@ package nieboczek.lifestolen.config
 
 import net.minecraft.client.Minecraft
 import nieboczek.lifestolen.Lifestolen
-import nieboczek.lifestolen.config.setting.Setting
 import nieboczek.lifestolen.config.serializer.SerializerException
 import nieboczek.lifestolen.config.serializer.lang.SerializedStringBuilder
 import nieboczek.lifestolen.config.serializer.lang.TokenStream
 import nieboczek.lifestolen.config.serializer.lang.TokenType
+import nieboczek.lifestolen.config.setting.Setting
 import java.io.FileWriter
 import java.io.IOException
 import java.nio.file.Files
@@ -90,7 +90,7 @@ object ConfigManager {
         stream.expect(TokenType.L_BRACE)
 
         while (stream.continueIfNot(TokenType.R_BRACE)) {
-            val id = stream.nextTokenText(TokenType.IDENTIFIER)
+            val id = ClientConfig.migrateModuleId(stream.nextTokenText(TokenType.IDENTIFIER))
             stream.expect(TokenType.EQUAL)
             when (id) {
                 ClientConfig.ID -> {

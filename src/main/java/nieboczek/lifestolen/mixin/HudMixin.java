@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import nieboczek.lifestolen.gui.ConfigScreen;
-import nieboczek.lifestolen.module.NoRenderModule;
+import nieboczek.lifestolen.module.VisualsModule;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -25,14 +25,11 @@ public class HudMixin {
         if (minecraft.gui.screen() instanceof ConfigScreen) ci.cancel();
     }
 
-    @ModifyExpressionValue(
-            method = "extractCameraOverlays",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;")
-    )
+    @ModifyExpressionValue(method = "extractCameraOverlays", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
     // NOTE: This actually expects a boolean from us but Mixins don't like generics
     private Object extractCameraOverlays(Object original) {
-        NoRenderModule noRender = NoRenderModule.INSTANCE;
-        boolean canDisplay = noRender.isDisabled() || !noRender.getNoVignette();
+        VisualsModule visuals = VisualsModule.INSTANCE;
+        boolean canDisplay = visuals.isDisabled() || !visuals.getNoVignette();
         return ((Boolean) original) && canDisplay;
     }
 }
