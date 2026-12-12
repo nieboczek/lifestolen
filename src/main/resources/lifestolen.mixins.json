@@ -11,6 +11,7 @@
     "ChatScreenMixin",
     "ClientLevelMixin",
     "ClientInputMixin",
+    "ClientCommonPacketListenerImplMixin",
     "ClientPacketListenerMixin",
     "CommandSuggestionsMixin",
     "ConnectionMixin",
