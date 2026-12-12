@@ -20,11 +20,8 @@ object KillAuraModule : Module("Kill Aura", Category.COMBAT) {
     private var queuedAttack: Entity? = null
 
     fun callQueuedAttack() {
-        if (isDisabled()) return
-
-        val target = queuedAttack
-        if (target != null) {
-            mc.gameMode!!.attack(player, target)
+        if (isEnabled() && queuedAttack != null && mc.gameMode != null) {
+            mc.gameMode!!.attack(player, queuedAttack!!)
             player.swing(InteractionHand.MAIN_HAND, player.mainHandItem.attackAnimation, false)
             queuedAttack = null
         }
