@@ -16,6 +16,8 @@
     "ConnectionMixin",
     "EntityFluidInteractionMixin",
     "EntityMixin",
+    "FirstPersonHandsAndItemsMixin",
+    "FirstPersonHandsAndItemsRendererMixin",
     "GameRendererMixin",
     "GuiMixin",
     "HudMixin",
