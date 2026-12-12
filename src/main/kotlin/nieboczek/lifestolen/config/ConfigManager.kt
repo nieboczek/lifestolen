@@ -90,7 +90,7 @@ object ConfigManager {
         stream.expect(TokenType.L_BRACE)
 
         while (stream.continueIfNot(TokenType.R_BRACE)) {
-            val id = ClientConfig.migrateModuleId(stream.nextTokenText(TokenType.IDENTIFIER))
+            val id = stream.nextTokenText(TokenType.IDENTIFIER)
             stream.expect(TokenType.EQUAL)
             when (id) {
                 ClientConfig.ID -> {
