@@ -29,7 +29,7 @@ class ModuleWidget(val live: Module, val settings: List<SettingWidget<*>>) : Wid
     override var hoverProgress = 0f
     var expanded = false
     var expandProgress = 0f
-    var enabledProgress = if (live.enabled) 1f else 0f
+    var enabledProgress = if (live.isEnabled()) 1f else 0f
 
     fun render(graphics: GuiGraphicsExtractor, x: Int, y: Int, moduleWidth: Int, moduleHeight: Int) {
         val moduleInsideHPadding = 4
@@ -80,7 +80,7 @@ class ModuleWidget(val live: Module, val settings: List<SettingWidget<*>>) : Wid
     }
 
     override fun tick(dt: Float) {
-        enabledProgress = if (live.enabled) (enabledProgress + dt).coerceAtMost(1f)
+        enabledProgress = if (live.isEnabled()) (enabledProgress + dt).coerceAtMost(1f)
         else (enabledProgress - dt).coerceAtLeast(0f)
 
         expandProgress = if (expanded) (expandProgress + dt).coerceAtMost(1f)

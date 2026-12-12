@@ -84,7 +84,7 @@ object Lifestolen : ClientModInitializer {
 
     fun render3d() {
         // killSwitch checked for in caller (GameRendererMixin#renderLevel)
-        modules.forEach { if (it.enabled) it.render3d() }
+        modules.forEach { if (it.isEnabled()) it.render3d() }
     }
 
     /** Omits function calls that might require a player, unlike [toggleKillSwitch] */
@@ -104,7 +104,7 @@ object Lifestolen : ClientModInitializer {
             reset()
             Notifications.clear()
             modules.forEach {
-                if (it.enabled) {
+                if (it.isEnabled()) {
                     it.toggle()
                     killSwitchedModules.add(it)
                 }
@@ -202,7 +202,7 @@ object Lifestolen : ClientModInitializer {
         }
 
         for (module in modules) {
-            if (module.enabled) module.tick()
+            if (module.isEnabled()) module.tick()
             if (noScreen) module.handleBindPress()
         }
     }

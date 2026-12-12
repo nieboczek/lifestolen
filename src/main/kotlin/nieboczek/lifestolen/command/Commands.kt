@@ -155,7 +155,7 @@ object Commands {
             .argument(Argument("key", Argument.Type.STRING)).executes {
                 val module = it.getModule("module")
                 val keycode = parseKeycode(it.getString("key"))
-                module.keybind = keycode
+                module.setBind(keycode)
 
                 val label =
                     if (keycode == 0) "None" else InputConstants.Type.KEYBOARD.getOrCreate(keycode).displayName.string

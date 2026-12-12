@@ -139,7 +139,7 @@ object RotationUtil {
     }
 
     private fun activeTarget(): RotationTarget? {
-        targets.entries.removeIf { it.value.module.enabled.not() }
+        targets.entries.removeIf { it.value.module.isDisabled() }
         return targets.values.maxByOrNull { it.priority }
     }
 

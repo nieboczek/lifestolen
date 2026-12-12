@@ -15,10 +15,8 @@ abstract class Module(val name: String, val category: Category) {
     val player get() = mc.player!!
     val settings = mutableListOf<Setting<*>>()
 
-    var enabled by boolean("Enabled", false)
-        private set
-    var keybind by addSetting(KeybindSetting())
-
+    private var enabled by boolean("Enabled", false)
+    private var keybind by addSetting(KeybindSetting())
     private var bindHeld = false
 
     open fun tick() {}
@@ -28,6 +26,10 @@ abstract class Module(val name: String, val category: Category) {
 
     fun isEnabled() = enabled
     fun isDisabled() = !enabled
+
+    fun setBind(keycode: Int) {
+        keybind = keycode
+    }
 
     fun handleBindPress() {
         if (keybind <= 0) {

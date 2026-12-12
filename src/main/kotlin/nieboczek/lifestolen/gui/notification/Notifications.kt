@@ -94,7 +94,7 @@ object Notifications {
     fun addModuleToggleNotification(module: Module) = add(
         FormattedText.composite(
             FormattedText.of("${module.name} "),
-            Commands.formattedBoolean(module.enabled),
+            Commands.formattedBoolean(module.isEnabled()),
         )
     )
 
