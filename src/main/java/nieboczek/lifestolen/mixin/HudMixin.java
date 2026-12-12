@@ -25,7 +25,10 @@ public class HudMixin {
         if (minecraft.gui.screen() instanceof ConfigScreen) ci.cancel();
     }
 
-    @ModifyExpressionValue(method = "extractCameraOverlays", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
+    @ModifyExpressionValue(
+            method = "extractCameraOverlays",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;", ordinal = 0)
+    )
     // NOTE: This actually expects a boolean from us but Mixins don't like generics
     private Object extractCameraOverlays(Object original) {
         VisualsModule visuals = VisualsModule.INSTANCE;
