@@ -30,6 +30,9 @@ interface Clickable {
 }
 
 interface KeyCapturer {
+    var capturing: Boolean
+    var captureProgress: Float
+
     fun captureKey(key: Int): Action
 
     enum class Action {
@@ -42,8 +45,8 @@ class ClickableWidget(private val onClick: (Int) -> Clickable.Action) : Widget()
 }
 
 class HoverableWidget : Widget(), Hoverable {
-    override var hoverProgress = 0f
     override var hovered = false
+    override var hoverProgress = 0f
 }
 
 class Bounds(val x: Int, val y: Int, width: Int, height: Int) {

@@ -41,6 +41,10 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
                 it.dragProgress = if (it.dragging) (it.dragProgress + dt).coerceAtMost(1f)
                 else (it.dragProgress - dt).coerceAtLeast(0f)
             }
+            if (it is KeyCapturer) {
+                it.captureProgress = if (it.capturing) (it.captureProgress + dt).coerceAtMost(1f)
+                else (it.captureProgress - dt).coerceAtLeast(0f)
+            }
             return@walkWidgets false
         }
 
@@ -55,7 +59,10 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
     override fun keyPressed(event: KeyEvent): Boolean {
         currentlyCapturing?.let {
             val action = it.captureKey(event.key)
-            if (action == KeyCapturer.Action.STOP_CAPTURING) currentlyCapturing = null
+            if (action == KeyCapturer.Action.STOP_CAPTURING) {
+                currentlyCapturing = null
+                it.capturing = false
+            }
             return true
         }
 
@@ -94,6 +101,7 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
                         error("${it.javaClass.simpleName} responded with Clickable.Action.CAPTURE_KEY, but is not a KeyCapturer")
                     }
                     currentlyCapturing = it
+                    it.capturing = true
                 }
 
                 return@walkWidgets true

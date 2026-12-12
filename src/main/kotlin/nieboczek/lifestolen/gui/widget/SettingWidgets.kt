@@ -9,21 +9,54 @@ import nieboczek.lifestolen.config.setting.*
 import nieboczek.lifestolen.gui.Fonts.fontExtraSmall
 import nieboczek.lifestolen.gui.friedsvg.FriedSvg
 import nieboczek.lifestolen.gui.friedsvg.blitPixel
-import nieboczek.lifestolen.gui.render.*
+import nieboczek.lifestolen.gui.render.ColorPickerRenderState
+import nieboczek.lifestolen.gui.render.colorPickerRect
+import nieboczek.lifestolen.gui.render.roundedRect
+import nieboczek.lifestolen.gui.render.scissor
 import nieboczek.lifestolen.gui.widget.ScreenState.FONT_EXTRA_SMALL_HEIGHT
 import nieboczek.lifestolen.gui.widget.ScreenState.FONT_SMALL_HEIGHT
 import nieboczek.lifestolen.gui.widget.ScreenState.HOVERED_OUTLINE_COLOR
-import nieboczek.lifestolen.gui.widget.ScreenState.OUTLINE_COLOR
 import nieboczek.lifestolen.gui.widget.ScreenState.OUTLINE_WIDTH
 import nieboczek.lifestolen.gui.widget.ScreenState.lerpColor
 import nieboczek.lifestolen.gui.widget.ScreenState.lerpOutlineColor
 import java.awt.Color
-import kotlin.math.max
-import kotlin.math.round
 
 abstract class SettingWidget<T>(val live: Setting<T>) : Widget() {
     abstract fun render(graphics: GuiGraphicsExtractor, x: Int, y: Int, width: Int)
     open fun calculateHeight() = FONT_SMALL_HEIGHT
+}
+
+class BoxValueDisplayWidget(
+    val width: Int, val textFunc: BoxValueDisplayWidget.() -> String, val onKeyPressed: (Int) -> KeyCapturer.Action
+) : Widget(), Hoverable, Clickable, KeyCapturer {
+    override var hovered = false
+    override var hoverProgress = 0f
+    override var capturing = false
+    override var captureProgress = 0f
+
+    fun render(graphics: GuiGraphicsExtractor, x: Int, y: Int) {
+        val height = 10
+        val ax = x - width
+        val ay = y - 2
+        bounds = Bounds(ax, ay, width, height)
+
+        val fillColor = lerpColor(0, 0x22FFFFFF, captureProgress)
+        val outlineColor = if (capturing) HOVERED_OUTLINE_COLOR else lerpOutlineColor(hoverProgress)
+        graphics.roundedRect(ax, ay, width, height, fillColor, outlineColor, OUTLINE_WIDTH, 3f)
+
+        val text = textFunc()
+        val textX = ax + ((width - fontExtraSmall.width(text)) / 2)
+        val textY = y + (FONT_SMALL_HEIGHT / 2) - (FONT_EXTRA_SMALL_HEIGHT / 2)
+        val color = lerpColor(0xDDCCCCCC.toInt(), 0xDDFFFFFF.toInt(), hoverProgress)
+        graphics.text(fontExtraSmall, text, textX, textY, color, false)
+    }
+
+    override fun click(button: Int): Clickable.Action {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) return Clickable.Action.CAPTURE_KEY
+        return Clickable.Action.NONE
+    }
+
+    override fun captureKey(key: Int) = onKeyPressed(key)
 }
 
 class ColorSettingWidget(setting: ColorSetting) : SettingWidget<Int>(setting) {
@@ -161,234 +194,28 @@ class ColorSettingWidget(setting: ColorSetting) : SettingWidget<Int>(setting) {
     }
 
     override fun getVisibleChildren() = listOf<Widget>(svSquare, hueSlider, alphaSlider)
-
     override fun calculateHeight() = size - 4
 }
 
-class KeybindSettingWidget(setting: KeybindSetting) : SettingWidget<Int>(setting), Hoverable, Clickable, KeyCapturer {
-    override var hovered = false
-    override var hoverProgress = 0f
-    private var recording = false
-
-    override fun render(graphics: GuiGraphicsExtractor, x: Int, y: Int, width: Int) {
-        val width = 40
-        val height = 10
-        val ax = x - width
-        val ay = y - 2
-
-        val outlineColor = lerpOutlineColor(hoverProgress)
-        graphics.roundedRect(ax, ay, width, height, 0, outlineColor, OUTLINE_WIDTH, 3f)
-
-        val text =
-            if (recording) "..." else if (live.value == 0) "None" else InputConstants.Type.KEYBOARD.getOrCreate(live.value).displayName.string
-        val textX = ax + ((width - fontExtraSmall.width(text)) / 2)
-        val textY = y + (FONT_SMALL_HEIGHT / 2) - (FONT_EXTRA_SMALL_HEIGHT / 2)
-        val color = lerpColor(0xDDCCCCCC.toInt(), 0xDDFFFFFF.toInt(), hoverProgress)
-        graphics.text(fontExtraSmall, text, textX, textY, color, false)
-
-        bounds = Bounds(ax, ay, width, height)
-    }
-
-    override fun click(button: Int): Clickable.Action {
-        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
-            recording = true
-            return Clickable.Action.CAPTURE_KEY
+class KeybindSettingWidget(setting: KeybindSetting) : SettingWidget<Int>(setting) {
+    private val box = BoxValueDisplayWidget(40, {
+        if (capturing) {
+            "..."
+        } else if (live.value == 0) {
+            "None"
+        } else {
+            InputConstants.Type.KEYBOARD.getOrCreate(live.value).displayName.string
         }
-        return Clickable.Action.NONE
-    }
-
-    override fun captureKey(key: Int): KeyCapturer.Action {
+    }, { key ->
         live.value = if (key == InputConstants.KEY_ESCAPE) 0 else key
-        recording = false
-        return KeyCapturer.Action.STOP_CAPTURING
-    }
+        return@BoxValueDisplayWidget KeyCapturer.Action.STOP_CAPTURING
+    })
+
+    override fun render(graphics: GuiGraphicsExtractor, x: Int, y: Int, width: Int) = box.render(graphics, x, y)
+    override fun getVisibleChildren() = listOf(box)
 }
 
 class BlockListSettingWidget(setting: BlockListSetting) : SettingWidget<MutableList<Block>>(setting) {
-    var hoveredIdx = 0
-    var hoverProgress = 0f
-
-    override fun render(graphics: GuiGraphicsExtractor, x: Int, y: Int, width: Int) {}
-}
-
-class SliderWidget<T : Comparable<T>>(val setting: NumberSetting<T>) : Widget(), Draggable {
-    override var dragging = false
-    override var dragProgress = 0f
-
-    private var displayValue: Double = (setting.value as Number).toDouble()
-    private var railX = 0
-    private var railWidth = 0
-    private var headSize = FONT_SMALL_HEIGHT
-
-    private val hoverable = HoverableWidget()
-
-    fun render(graphics: GuiGraphicsExtractor, x: Int, y: Int, width: Int) {
-        val railColor = OUTLINE_COLOR
-        val headColor = lerpColor(0xFF999999.toInt(), 0xFFBBBBBB.toInt(), max(hoverable.hoverProgress, dragProgress))
-
-        val ax = x - width
-        val ay = y + FONT_SMALL_HEIGHT + 4
-
-        graphics.rect(ax.toFloat(), ay + 2.5f, width.toFloat(), 1f, railColor)
-
-        val size = FONT_SMALL_HEIGHT
-        val headX = computeHeadX(displayValue, ax, width, size)
-
-        graphics.roundedRect(headX, ay.toFloat(), size.toFloat(), size.toFloat(), headColor, radius = 3.5f)
-        hoverable.bounds = Bounds(headX.toInt(), ay, size, size)
-
-        railX = ax
-        railWidth = width
-        headSize = size
-        bounds = Bounds(ax, ay, width, size)
-    }
-
-    override fun drag(x: Double, y: Double) {
-        val min = (setting.allowed.start as Number).toDouble()
-        val max = (setting.allowed.endInclusive as Number).toDouble()
-        val step = (setting.step as Number).toDouble()
-
-        val effectiveWidth = (railWidth - headSize).toDouble()
-        if (effectiveWidth <= 0) return
-
-        val t = ((x - railX - (headSize / 2)) / effectiveWidth).coerceIn(0.0, 1.0)
-        val raw = min + (max - min) * t
-        val snapped = round(raw / step) * step
-        val clamped = snapped.coerceIn(min, max)
-
-        @Suppress("UNCHECKED_CAST") run {
-            setting.value = when (setting.value) {
-                is Double -> clamped as T
-                is Float -> clamped.toFloat() as T
-                is Int -> clamped.toInt() as T
-                else -> clamped as T
-            }
-        }
-    }
-
-    override fun tick(dt: Float) {
-        val target = (setting.value as Number).toDouble()
-        displayValue += (target - displayValue) * dt
-    }
-
-    private fun computeHeadX(value: Double, x: Int, width: Int, headSize: Int): Float {
-        val min = (setting.allowed.start as Number).toDouble()
-        val max = (setting.allowed.endInclusive as Number).toDouble()
-        val t = ((value - min) / (max - min)).toFloat().coerceIn(0f, 1f)
-        return x + ((width - headSize) * t)
-    }
-
-    override fun getVisibleChildren() = listOf(hoverable)
-}
-
-class NumberSettingWidget<T : Comparable<T>>(val setting: NumberSetting<T>) : SettingWidget<T>(setting), Hoverable,
-    Clickable, KeyCapturer {
-    override var hovered = false
-    override var hoverProgress = 0f
-
-    private var capturing = false
-    private var captureProgress = 0f
-
-    private val slider = SliderWidget(setting)
-    private var tempStrVal = ""
-
-    override fun render(graphics: GuiGraphicsExtractor, x: Int, y: Int, width: Int) {
-        val boxWidth = 20
-        val height = 10
-        val ax = x - boxWidth
-        val ay = y - 2
-
-        val fillColor = lerpColor(0, 0x22FFFFFF, captureProgress)
-        val outlineColor = if (capturing) HOVERED_OUTLINE_COLOR else lerpOutlineColor(hoverProgress)
-        graphics.roundedRect(ax, ay, boxWidth, height, fillColor, outlineColor, OUTLINE_WIDTH, 3f)
-        bounds = Bounds(ax, ay, boxWidth, height)
-
-        val text = when {
-            tempStrVal.isNotEmpty() -> tempStrVal
-            live.value is Int -> live.value.toString()
-            else -> {
-                val decimalPlaces = setting.step.toString().substringAfter('.', "").length
-                "%.${decimalPlaces}f".format(live.value)
-            }
-        }
-
-        val textX = ax + ((boxWidth - fontExtraSmall.width(text)) / 2)
-        val textY = y + (FONT_SMALL_HEIGHT / 2) - (FONT_EXTRA_SMALL_HEIGHT / 2)
-        val color = lerpColor(0xDDCCCCCC.toInt(), 0xDDFFFFFF.toInt(), hoverProgress)
-        graphics.text(fontExtraSmall, text, textX, textY, color, false)
-
-        slider.render(graphics, x, y, width)
-    }
-
-    override fun tick(dt: Float) {
-        captureProgress = if (capturing) (captureProgress + dt).coerceAtMost(1f)
-        else (captureProgress - dt).coerceAtLeast(0f)
-    }
-
-    override fun click(button: Int): Clickable.Action {
-        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
-            capturing = true
-            return Clickable.Action.CAPTURE_KEY
-        }
-        return Clickable.Action.NONE
-    }
-
-    override fun captureKey(key: Int): KeyCapturer.Action {
-        when (key) {
-            InputConstants.KEY_RETURN -> {
-                try {
-                    val value = @Suppress("unchecked_cast") run {
-                        when (setting.value) {
-                            is Int -> tempStrVal.toInt()
-                            is Float -> tempStrVal.toFloat()
-                            is Double -> tempStrVal.toDouble()
-                            else -> error("NumberSetting is not Int, Float, or Double")
-                        } as T
-                    }
-                    setting.value = value.coerceIn(setting.allowed)
-                } catch (_: NumberFormatException) {
-                }
-                tempStrVal = ""
-                capturing = false
-                return KeyCapturer.Action.STOP_CAPTURING
-            }
-
-            InputConstants.KEY_ESCAPE -> {
-                tempStrVal = ""
-                capturing = false
-                return KeyCapturer.Action.STOP_CAPTURING
-            }
-
-            InputConstants.KEY_BACKSPACE -> tempStrVal = tempStrVal.substring(0, tempStrVal.length - 1)
-
-            in Int.MIN_VALUE..Int.MAX_VALUE if tempStrVal.length >= 40 -> {}
-
-            // kotlin throws a warning even though these are reachable
-            InputConstants.KEY_PERIOD if live.value !is Int && '.' !in tempStrVal -> tempStrVal += '.'
-            InputConstants.KEY_MINUS if tempStrVal.isEmpty() -> tempStrVal += '-'
-            InputConstants.KEY_0 -> tempStrVal += '0'
-            InputConstants.KEY_1 -> tempStrVal += '1'
-            InputConstants.KEY_2 -> tempStrVal += '2'
-            InputConstants.KEY_3 -> tempStrVal += '3'
-            InputConstants.KEY_4 -> tempStrVal += '4'
-            InputConstants.KEY_5 -> tempStrVal += '5'
-            InputConstants.KEY_6 -> tempStrVal += '6'
-            InputConstants.KEY_7 -> tempStrVal += '7'
-            InputConstants.KEY_8 -> tempStrVal += '8'
-            InputConstants.KEY_9 -> tempStrVal += '9'
-        }
-        return KeyCapturer.Action.NONE
-    }
-
-    override fun getVisibleChildren() = listOf(slider)
-
-    override fun calculateHeight() = FONT_SMALL_HEIGHT + 2 + FONT_SMALL_HEIGHT
-}
-
-class IntRangeSettingWidget(setting: IntRangeSetting) : SettingWidget<IntRange>(setting) {
-    var oldMin = setting.value.first
-    var oldMax = setting.value.last
-
     override fun render(graphics: GuiGraphicsExtractor, x: Int, y: Int, width: Int) {}
 }
 
