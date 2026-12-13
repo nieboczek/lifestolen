@@ -81,7 +81,7 @@ object Notifications {
         }
     }
 
-    fun add(message: FormattedText, visibilitySecs: Float = 3f) {
+    fun add(message: FormattedText, visibilitySecs: Float = 4f) {
         notifications.add(Notification(message, visibilitySecs))
         if (notifications.size > 6) {
             val notif = notifications.first()
@@ -95,7 +95,7 @@ object Notifications {
         FormattedText.composite(
             FormattedText.of("${module.name} "),
             Commands.formattedBoolean(module.isEnabled()),
-        )
+        ), 2f
     )
 
     private fun withAlpha(color: Int, alpha: Float): Int {
