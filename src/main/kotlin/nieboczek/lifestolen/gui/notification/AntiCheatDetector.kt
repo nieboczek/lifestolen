@@ -9,7 +9,7 @@ import nieboczek.lifestolen.Lifestolen
 
 object AntiCheatDetector {
     private var waitingForCommandResponse = false
-    // prevent duplicate notifications, seems to happen with luckperms
+    // prevent duplicate notifications, seems to happen with LuckPerms
     private var canSendCommand = false
     private var pluginsLeft = 0
     private val pluginNames = mutableListOf<String>()
@@ -46,9 +46,17 @@ object AntiCheatDetector {
             if (pluginsLeft <= 0) {
                 waitingForCommandResponse = false
                 Lifestolen.log.info("[AntiCheatDetector] Plugins: $pluginNames")
+
                 if (pluginNames.contains("GrimAC")) {
                     Notifications.add(
                         FormattedText.of("GrimAC was detected (/plugins)", Style.EMPTY.withColor(0xFF6060)),
+                        240f,
+                    )
+                }
+
+                if (pluginNames.contains("Intave")) {
+                    Notifications.add(
+                        FormattedText.of("Intave was detected (/plugins)", Style.EMPTY.withColor(0xFF6060)),
                         240f,
                     )
                 }
