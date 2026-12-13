@@ -9,6 +9,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import nieboczek.lifestolen.Lifestolen;
+import nieboczek.lifestolen.module.util.Renderer2d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -19,10 +20,9 @@ public class GuiMixin {
             at = @At(value = "NEW", target = "(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/renderer/state/gui/GuiRenderState;II)Lnet/minecraft/client/gui/GuiGraphicsExtractor;")
     )
     public GuiGraphicsExtractor render(
-            GuiGraphicsExtractor original,
-            @Local(name = "deltaTracker", argsOnly = true) DeltaTracker deltaTracker
+            GuiGraphicsExtractor original, @Local(name = "deltaTracker", argsOnly = true) DeltaTracker deltaTracker
     ) {
-        Lifestolen.INSTANCE.render2d(original, deltaTracker.getGameTimeDeltaPartialTick(true));
+        Renderer2d.INSTANCE.render(original, deltaTracker.getGameTimeDeltaTicks());
         return original;
     }
 
@@ -32,6 +32,6 @@ public class GuiMixin {
     )
     public boolean handleKeybinds(KeyMapping instance, Operation<Boolean> original) {
         // nuke social interactions key when not kill switched
-        return Lifestolen.INSTANCE.getKillSwitch() ? original.call(instance) : false;
+        return Lifestolen.INSTANCE.getKillSwitch() && original.call(instance);
     }
 }

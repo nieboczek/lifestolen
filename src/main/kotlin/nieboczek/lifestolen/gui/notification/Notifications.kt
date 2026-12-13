@@ -11,8 +11,7 @@ import nieboczek.lifestolen.module.Module
 import kotlin.math.min
 
 object Notifications {
-    private const val TOTAL_TICKS = 120f
-    private const val SLIDE_TICKS = 10f
+    private const val SLIDE_TIME_SECS = 0.25f
 
     private val mc = Minecraft.getInstance()
     private val fontSmall = Fonts.fontSmall
@@ -52,8 +51,9 @@ object Notifications {
                 min(
                     notification.totalTicks - notification.visibilityTimer,
                     notification.visibilityTimer
-                ) / SLIDE_TICKS
+                ) / SLIDE_TIME_SECS
             )
+
             val x = (targetX + (width - targetX) * (1f - slideProgress)).toInt()
             val y = notification.y.toInt()
 
@@ -81,11 +81,11 @@ object Notifications {
         }
     }
 
-    fun add(message: FormattedText, visibilityTicks: Float = TOTAL_TICKS) {
-        notifications.add(Notification(message, visibilityTicks))
+    fun add(message: FormattedText, visibilitySecs: Float = 3f) {
+        notifications.add(Notification(message, visibilitySecs))
         if (notifications.size > 6) {
             val notif = notifications.first()
-            notif.visibilityTimer = min(notif.visibilityTimer, SLIDE_TICKS)
+            notif.visibilityTimer = min(notif.visibilityTimer, SLIDE_TIME_SECS)
         }
     }
 
@@ -103,9 +103,9 @@ object Notifications {
         return (color and 0xFFFFFF) or (a.toInt() shl 24)
     }
 
-    private class Notification(val message: FormattedText, visibilityTicks: Float) {
-        val totalTicks = visibilityTicks
-        var visibilityTimer = visibilityTicks
+    private class Notification(val message: FormattedText, visibilitySecs: Float) {
+        val totalTicks = visibilitySecs
+        var visibilityTimer = visibilitySecs
         var y = 0f
         var yFrom = 0f
         var yTo = Float.NaN
@@ -115,14 +115,14 @@ object Notifications {
             if (targetY != yTo) {
                 if (!yTo.isNaN()) {
                     yFrom = y
-                    yTimer = SLIDE_TICKS
+                    yTimer = SLIDE_TIME_SECS
                 }
                 yTo = targetY
             }
 
             if (yTimer > 0f) {
                 yTimer -= dt
-                val t = if (yTimer <= 0f) 1f else 1f - yTimer / SLIDE_TICKS
+                val t = if (yTimer <= 0f) 1f else 1f - yTimer / SLIDE_TIME_SECS
                 y = yFrom + (yTo - yFrom) * t
             } else {
                 y = yTo

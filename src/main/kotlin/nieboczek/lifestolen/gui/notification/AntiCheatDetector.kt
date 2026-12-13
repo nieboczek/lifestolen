@@ -47,18 +47,15 @@ object AntiCheatDetector {
                 waitingForCommandResponse = false
                 Lifestolen.log.info("[AntiCheatDetector] Plugins: $pluginNames")
 
+                val secs = 10f
+                val red = Style.EMPTY.withColor(0xFF6060)
+
                 if (pluginNames.contains("GrimAC")) {
-                    Notifications.add(
-                        FormattedText.of("GrimAC was detected (/plugins)", Style.EMPTY.withColor(0xFF6060)),
-                        240f,
-                    )
+                    Notifications.add(FormattedText.of("GrimAC was detected (/plugins)", red), secs)
                 }
 
                 if (pluginNames.contains("Intave")) {
-                    Notifications.add(
-                        FormattedText.of("Intave was detected (/plugins)", Style.EMPTY.withColor(0xFF6060)),
-                        240f,
-                    )
+                    Notifications.add(FormattedText.of("Intave was detected (/plugins)", red), secs)
                 }
             }
             return@register false

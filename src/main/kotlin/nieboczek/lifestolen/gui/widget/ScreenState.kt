@@ -13,7 +13,7 @@ object ScreenState {
     const val MODULE_NAME_SETTINGS_GAP = 2
 
     var currentlyConfiguring: ModuleWidget? = null
-    var debugMode = false
+    var debug = false
     var guiScale = 1f
     var rainbowColor = 0
     var darkRainbowColor = 0
@@ -23,14 +23,10 @@ object ScreenState {
         val startR = (start shr 16) and 0xFF
         val startG = (start shr 8) and 0xFF
         val startB = start and 0xFF
-        val targetA = (target shr 24) and 0xFF
-        val targetR = (target shr 16) and 0xFF
-        val targetG = (target shr 8) and 0xFF
-        val targetB = target and 0xFF
-        val a = (startA + ((targetA - startA) * progress).toInt()) shl 24
-        val r = (startR + ((targetR - startR) * progress).toInt()) shl 16
-        val g = (startG + ((targetG - startG) * progress).toInt()) shl 8
-        val b = startB + ((targetB - startB) * progress).toInt()
+        val a = (startA + ((((target shr 24) and 0xFF) - startA) * progress).toInt()) shl 24
+        val r = (startR + ((((target shr 16) and 0xFF) - startR) * progress).toInt()) shl 16
+        val g = (startG + ((((target shr 8) and 0xFF) - startG) * progress).toInt()) shl 8
+        val b = startB + (((target and 0xFF) - startB) * progress).toInt()
         return a or r or g or b
     }
 

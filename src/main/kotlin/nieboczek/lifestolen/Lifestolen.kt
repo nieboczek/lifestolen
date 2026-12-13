@@ -6,8 +6,6 @@ import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.gui.screens.TitleScreen
 import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.Entity
 import nieboczek.lifestolen.command.Commands
@@ -22,13 +20,10 @@ import nieboczek.lifestolen.module.*
 import nieboczek.lifestolen.module.util.RotationUtil
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import java.awt.Color
 
 object Lifestolen : ClientModInitializer {
     const val MOD_ID = "lifestolen"
     const val CLIENT_NAME = "Lifestolen"
-
-    private const val CLIENT_BRAND_TEXT = "$CLIENT_NAME v${BuildInfo.MOD_VERSION}"
 
     val log: Logger = LoggerFactory.getLogger(CLIENT_NAME)
     val modules = mutableListOf<Module>()
@@ -40,10 +35,7 @@ object Lifestolen : ClientModInitializer {
 
     /** Modules that have been enabled before the kill switch was activated. */
     private val killSwitchedModules = mutableListOf<Module>()
-    private val mc = Minecraft.getInstance()
     private var firstTickWithPlayer = false
-    private var seenTitleScreen: Byte = 0
-    private var rainbowColorOffset = 0
 
     fun identifier(path: String) = Identifier.fromNamespaceAndPath(MOD_ID, path)
     fun isFriend(player: Entity) = cfg.friends.contains(player.name.string)
@@ -51,35 +43,6 @@ object Lifestolen : ClientModInitializer {
     fun reset() {
         if (FreeCamModule.isEnabled()) FreeCamModule.toggle()
         RotationUtil.reset()
-    }
-
-    fun render2d(graphics: GuiGraphicsExtractor, dt: Float) {
-        if (killSwitch) return
-
-        val screen = mc.gui.screen()
-
-        // Stages:
-        //  0: Mojang boot screen, don't show so the player can press the kill switch key without getting caught
-        //  1: TitleScreen just seen, don't show so the player can press the kill switch key without getting caught
-        //  2: just left TitleScreen, show the GUI as per the user preferences
-        if (seenTitleScreen == 0.toByte()) {
-            if (screen is TitleScreen) seenTitleScreen = 1
-            return
-        } else if (seenTitleScreen == 1.toByte()) {
-            if (screen !is TitleScreen) seenTitleScreen = 2
-            else return
-        }
-
-        if (screen is ConfigScreen) return
-
-        if (cfg.renderClientBrandText) {
-            rainbowColorOffset += 2
-            val hue = (rainbowColorOffset % 360) / 360f
-            val color = Color.HSBtoRGB(hue, 1f, 1f)
-            graphics.text(Fonts.font, CLIENT_BRAND_TEXT, 4, 4, color, true)
-        }
-
-        if (screen == null) Notifications.render(graphics, dt)
     }
 
     fun render3d() {

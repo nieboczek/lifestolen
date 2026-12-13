@@ -30,7 +30,7 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
         ScreenState.rainbowColor = Color.HSBtoRGB(hue, 0.5f, 1f)
         ScreenState.darkRainbowColor = Color.HSBtoRGB(hue, 0.5f, 0.75f)
 
-        val dt = a * 0.5f
+        val dt = a / 5f  // dt is a portion of 250ms, so all actions will animate in 250ms
         walkWidgets {
             it.tick(dt)
             if (it is Hoverable) {
@@ -49,11 +49,6 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
         }
 
         rootWidget.render(graphics, width)
-
-        if (ScreenState.debugMode) {
-            val text = "Debug mode is active. Press F1 to deactivate."
-            graphics.centeredText(font, text, width / 2, height - ScreenState.FONT_HEIGHT - 8, ScreenState.rainbowColor)
-        }
     }
 
     override fun keyPressed(event: KeyEvent): Boolean {
@@ -63,11 +58,6 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
                 currentlyCapturing = null
                 it.capturing = false
             }
-            return true
-        }
-
-        if (event.key == InputConstants.KEY_F1) {
-            ScreenState.debugMode = !ScreenState.debugMode
             return true
         }
 

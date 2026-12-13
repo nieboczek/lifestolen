@@ -8,6 +8,8 @@ import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
 import nieboczek.lifestolen.Lifestolen
 import nieboczek.lifestolen.gui.notification.Notifications
+import nieboczek.lifestolen.gui.widget.ScreenState
+import nieboczek.lifestolen.module.util.Renderer2d
 
 object Commands {
     private val colorStyle = Style.EMPTY.withColor(0xBBAAE0)
@@ -169,6 +171,12 @@ object Commands {
                     )
                 )
             }.register()
+
+        Command("debug").argument(Argument("mode", Argument.Type.DEBUG_MODE)).executes {
+            val mode = it.getString("mode")
+            if (mode == "ui") ScreenState.debug = !ScreenState.debug
+            else if (mode == "screen") Renderer2d.debugScreen = !Renderer2d.debugScreen
+        }.register()
     }
 
     fun formattedBoolean(

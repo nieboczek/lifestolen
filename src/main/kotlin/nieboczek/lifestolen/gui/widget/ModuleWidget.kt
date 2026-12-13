@@ -56,7 +56,7 @@ class ModuleWidget(val live: Module, val settings: List<SettingWidget<*>>) : Wid
             settingX,
             settingY - ScreenState.MODULE_INSIDE_V_PADDING,
             moduleWidth,
-            computeExpandedHeight() + ScreenState.MODULE_INSIDE_V_PADDING
+            computeExpandedHeight() + 1
         ) {
             for (setting in settings) {
                 if (setting.live.id == "Enabled") continue
@@ -64,7 +64,7 @@ class ModuleWidget(val live: Module, val settings: List<SettingWidget<*>>) : Wid
                 graphics.text(fontSmall, setting.live.name, settingX, settingY, -1, false)
                 setting.render(graphics, rightAlignedX, settingY, settingWidth)
 
-                if (ScreenState.debugMode) {
+                if (ScreenState.debug) {
                     val fx = x.toFloat()
                     val w = moduleWidth.toFloat()
                     val h = 1f / ScreenState.guiScale
