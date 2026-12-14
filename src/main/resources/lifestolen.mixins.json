@@ -26,6 +26,7 @@
     "KeyboardInputMixin",
     "LightmapRenderStateExtractorMixin",
     "LivingEntityMixin",
+    "LivingEntity$SwingStateMixin",
     "LivingEntityRendererMixin",
     "LocalPlayerMixin",
     "MinecraftMixin",
