@@ -2,8 +2,8 @@ package nieboczek.lifestolen.gui.widget
 
 import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import nieboczek.lifestolen.config.setting.IntRangeSetting
-import nieboczek.lifestolen.config.setting.NumberSetting
+import nieboczek.lifestolen.config.IntRangeSetting
+import nieboczek.lifestolen.config.NumberSetting
 import nieboczek.lifestolen.gui.render.rect
 import nieboczek.lifestolen.gui.render.roundedRect
 import nieboczek.lifestolen.gui.widget.ScreenState.FONT_SMALL_HEIGHT

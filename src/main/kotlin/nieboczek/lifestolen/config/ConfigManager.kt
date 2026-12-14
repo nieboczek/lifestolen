@@ -6,7 +6,6 @@ import nieboczek.lifestolen.config.serializer.SerializerException
 import nieboczek.lifestolen.config.serializer.lang.SerializedStringBuilder
 import nieboczek.lifestolen.config.serializer.lang.TokenStream
 import nieboczek.lifestolen.config.serializer.lang.TokenType
-import nieboczek.lifestolen.config.setting.Setting
 import java.io.FileWriter
 import java.io.IOException
 import java.nio.file.Files

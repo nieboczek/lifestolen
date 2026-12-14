@@ -2,7 +2,7 @@ package nieboczek.lifestolen.module
 
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockState
-import nieboczek.lifestolen.config.setting.BlockListSetting
+import nieboczek.lifestolen.config.BlockListSetting
 
 object XRayModule : Module("XRay", Category.VISUALS) {
     val fullBright by boolean("Full Bright")

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.HumanoidArm
+import nieboczek.lifestolen.config.serializer.base.EnumSerializer
 
 object VisualsModule : Module("Visuals", Category.VISUALS) {
     val noVignette by boolean("No Vignette", true)
@@ -14,7 +15,7 @@ object VisualsModule : Module("Visuals", Category.VISUALS) {
     val itemOffsetZ by float("Item Offset Z", 0f, -3f..0f, step = 0.01f)
 
     val swingDuration by int("Swing Duration", 6, 2..20, "ticks")
-    val swingAnimation = SwingAnimation.DEFAULT
+    val swingAnimation by enum("Swing Animation", SwingAnimation.DEFAULT)
 
     /** Returning false should animate the default animation from Minecraft */
     fun animateSwing(animation: Float, poseStack: PoseStack, invert: Int): Boolean {
@@ -51,7 +52,13 @@ object VisualsModule : Module("Visuals", Category.VISUALS) {
         }
     }
 
-    enum class SwingAnimation {
-        DEFAULT, NONE, FORWARD_SPIN, SIDEWAYS_SPIN, SIDEWAYS;
+    enum class SwingAnimation(override val string: String) : EnumSerializer.Serializable<SwingAnimation> {
+        DEFAULT("Default"),
+        NONE("None"),
+        FORWARD_SPIN("ForwardSpin"),
+        SIDEWAYS_SPIN("SidewaysSpin"),
+        SIDEWAYS("Sideways");
+
+        override val values = entries
     }
 }

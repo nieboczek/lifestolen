@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.resources.Identifier
 import net.minecraft.world.level.block.Block
 import nieboczek.lifestolen.Lifestolen
-import nieboczek.lifestolen.config.setting.*
+import nieboczek.lifestolen.config.*
 import nieboczek.lifestolen.gui.Fonts.fontExtraSmall
 import nieboczek.lifestolen.gui.friedsvg.FriedSvg
 import nieboczek.lifestolen.gui.friedsvg.blitPixel

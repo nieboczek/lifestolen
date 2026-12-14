@@ -2,7 +2,7 @@ package nieboczek.lifestolen.gui.widget
 
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import nieboczek.lifestolen.Lifestolen
-import nieboczek.lifestolen.config.setting.*
+import nieboczek.lifestolen.config.*
 import nieboczek.lifestolen.module.Module
 import kotlin.math.abs
 import kotlin.math.exp
@@ -15,12 +15,12 @@ class RootWidget : Widget() {
             Lifestolen.modules.filter { it.category == category }.map { mod ->
                 ModuleWidget(mod, mod.settings.map { setting ->
                     when (setting) {
-                        is ColorSetting -> ColorSettingWidget(setting)
                         is KeybindSetting -> KeybindSettingWidget(setting)
-                        is BlockListSetting -> BlockListSettingWidget(setting)
                         is NumberSetting<*> -> NumberSettingWidget(setting)
                         is IntRangeSetting -> IntRangeSettingWidget(setting)
                         is BooleanSetting -> BooleanSettingWidget(setting)
+                        is ColorSetting -> ColorSettingWidget(setting)
+                        is BlockListSetting -> BlockListSettingWidget(setting)
                         else -> error("Unsupported setting type: ${setting.javaClass.name}")
                     } as SettingWidget<*>
                 })

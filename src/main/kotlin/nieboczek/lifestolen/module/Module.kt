@@ -2,10 +2,11 @@ package nieboczek.lifestolen.module
 
 import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.Minecraft
+import nieboczek.lifestolen.config.*
 import nieboczek.lifestolen.config.serializer.base.DoubleSerializer
+import nieboczek.lifestolen.config.serializer.base.EnumSerializer
 import nieboczek.lifestolen.config.serializer.base.FloatSerializer
 import nieboczek.lifestolen.config.serializer.base.IntSerializer
-import nieboczek.lifestolen.config.setting.*
 import nieboczek.lifestolen.gui.notification.Notifications
 import nieboczek.lifestolen.titleCaseToPascalCase
 
@@ -72,6 +73,9 @@ abstract class Module(val name: String, val category: Category) {
     fun float(
         name: String, default: Float, allowed: ClosedFloatingPointRange<Float>, suffix: String = "", step: Float = 1f
     ) = addSetting(NumberSetting(name, default, allowed, suffix, step, FloatSerializer()))
+
+    fun <T> enum(name: String, default: T) where T : Enum<T>, T : EnumSerializer.Serializable<T> =
+        addSetting(EnumSetting(name, default))
 
     fun color(name: String, default: Int = -1) = addSetting(ColorSetting(name, default))
 
