@@ -82,6 +82,18 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         if (currentlyCapturing != null) return true
 
+        var popupItemClicked = false
+        walkWidgets {
+            // This is absolutely terrible that we do this instead of Z-indexes but this is like the last time I'm
+            // touching this UI before rewriting to something (hopefully) better
+            if (it is EnumSettingWidget<*> && it.clickPopupItem(event)) {
+                popupItemClicked = true
+                return@walkWidgets true
+            }
+            return@walkWidgets false
+        }
+        if (popupItemClicked) return true
+
         walkWidgets {
             if (it is Clickable && it.bounds.isInBounds(event)) {
                 val action = it.click(event.button())

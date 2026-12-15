@@ -27,11 +27,18 @@ class ModuleWidget(val live: Module, val settings: List<SettingWidget<*>>) : Wid
 
     override var hovered = false
     override var hoverProgress = 0f
+
     var expanded = false
     var expandProgress = 0f
     var enabledProgress = if (live.isEnabled()) 1f else 0f
 
-    fun render(graphics: GuiGraphicsExtractor, x: Int, y: Int, moduleWidth: Int, moduleHeight: Int) {
+    fun render(
+        graphics: GuiGraphicsExtractor,
+        x: Int,
+        y: Int,
+        moduleWidth: Int,
+        moduleHeight: Int
+    ): List<EnumSettingWidget<*>> {
         val moduleInsideHPadding = 4
 
         val height = moduleHeight + computeExpandedHeight()
@@ -44,7 +51,7 @@ class ModuleWidget(val live: Module, val settings: List<SettingWidget<*>>) : Wid
         val color = blendModuleColor(ScreenState.darkRainbowColor, ScreenState.rainbowColor)
         graphics.text(font, live.name, moduleNameX, y + ScreenState.MODULE_INSIDE_V_PADDING, color, false)
 
-        if (expandProgress <= 0f) return
+        if (expandProgress <= 0f) return emptyList()
 
         val settingX = x + moduleInsideHPadding
         val rightAlignedX = x + moduleWidth - moduleInsideHPadding
@@ -59,8 +66,6 @@ class ModuleWidget(val live: Module, val settings: List<SettingWidget<*>>) : Wid
             computeExpandedHeight() + 1
         ) {
             for (setting in settings) {
-                if (setting.live.id == "Enabled") continue
-
                 graphics.text(fontSmall, setting.live.name, settingX, settingY, -1, false)
                 setting.render(graphics, rightAlignedX, settingY, settingWidth)
 
@@ -77,6 +82,8 @@ class ModuleWidget(val live: Module, val settings: List<SettingWidget<*>>) : Wid
                 settingY += ScreenState.SETTING_GAP + setting.calculateHeight()
             }
         }
+
+        return settings.filterIsInstance<EnumSettingWidget<*>>()
     }
 
     override fun tick(dt: Float) {
@@ -107,13 +114,9 @@ class ModuleWidget(val live: Module, val settings: List<SettingWidget<*>>) : Wid
 
     fun computeExpandedHeight(): Int {
         if (expandProgress == 0f) return 0
-        val baseHeight = settings.fold(0) { acc, state ->
-            if (state.live.id == "Enabled") return@fold acc
-            acc + state.calculateHeight()
-        }
-
+        val baseHeight = settings.fold(0) { acc, state -> acc + state.calculateHeight() }
         val paddedHeight = baseHeight + ScreenState.MODULE_INSIDE_V_PADDING + ScreenState.MODULE_NAME_SETTINGS_GAP
-        val finalHeight = paddedHeight + (ScreenState.SETTING_GAP * (settings.size - 2))
+        val finalHeight = paddedHeight + (ScreenState.SETTING_GAP * (settings.size - 1))
         return (finalHeight * expandProgress).toInt()
     }
 

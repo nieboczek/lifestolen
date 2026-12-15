@@ -42,11 +42,7 @@ object VisualsModule : Module("Visuals", Category.VISUALS) {
             -0.72f + itemOffsetZ
         )
 
-        if (swingAnimation == SwingAnimation.SIDEWAYS) {
-            poseStack.rotate(Axis.XP, 15f * Mth.DEG_TO_RAD)
-            poseStack.rotate(Axis.YP, 15f * Mth.DEG_TO_RAD * invert)
-            poseStack.rotate(Axis.ZP, Mth.HALF_PI)
-        } else if (swingAnimation == SwingAnimation.SIDEWAYS_SPIN) {
+        if (swingAnimation == SwingAnimation.SIDEWAYS || swingAnimation == SwingAnimation.SIDEWAYS_SPIN) {
             poseStack.rotate(Axis.XP, 15f * Mth.DEG_TO_RAD)
             poseStack.rotate(Axis.ZP, Mth.HALF_PI)
         }
@@ -55,10 +51,14 @@ object VisualsModule : Module("Visuals", Category.VISUALS) {
     enum class SwingAnimation(override val string: String) : EnumSerializer.Serializable<SwingAnimation> {
         DEFAULT("Default"),
         NONE("None"),
-        FORWARD_SPIN("ForwardSpin"),
-        SIDEWAYS_SPIN("SidewaysSpin"),
+        FORWARD_SPIN("Forward Spin"),
+        SIDEWAYS_SPIN("Sideways Spin"),
         SIDEWAYS("Sideways");
 
-        override val values = entries
+        override fun getMembers() = members
+
+        companion object {
+            val members = entries
+        }
     }
 }

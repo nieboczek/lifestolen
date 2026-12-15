@@ -6,13 +6,11 @@ import net.minecraft.resources.Identifier
 import net.minecraft.world.level.block.Block
 import nieboczek.lifestolen.Lifestolen
 import nieboczek.lifestolen.config.*
+import nieboczek.lifestolen.config.serializer.base.EnumSerializer
 import nieboczek.lifestolen.gui.Fonts.fontExtraSmall
 import nieboczek.lifestolen.gui.friedsvg.FriedSvg
 import nieboczek.lifestolen.gui.friedsvg.blitPixel
-import nieboczek.lifestolen.gui.render.ColorPickerRenderState
-import nieboczek.lifestolen.gui.render.colorPickerRect
-import nieboczek.lifestolen.gui.render.roundedRect
-import nieboczek.lifestolen.gui.render.scissor
+import nieboczek.lifestolen.gui.render.*
 import nieboczek.lifestolen.gui.widget.ScreenState.FONT_EXTRA_SMALL_HEIGHT
 import nieboczek.lifestolen.gui.widget.ScreenState.FONT_SMALL_HEIGHT
 import nieboczek.lifestolen.gui.widget.ScreenState.HOVERED_OUTLINE_COLOR
@@ -215,8 +213,92 @@ class KeybindSettingWidget(setting: KeybindSetting) : SettingWidget<Int>(setting
     override fun getVisibleChildren() = listOf(box)
 }
 
-class BlockListSettingWidget(setting: BlockListSetting) : SettingWidget<MutableList<Block>>(setting) {
-    override fun render(graphics: GuiGraphicsExtractor, x: Int, y: Int, width: Int) {}
+class EnumSettingWidget<T>(setting: EnumSetting<T>) : SettingWidget<T>(setting), Hoverable,
+    Clickable where T : Enum<T>, T : EnumSerializer.Serializable<T> {
+    override var hovered = false
+    override var hoverProgress = 0f
+    private var popup = false
+    private var popupProgress = 0f
+
+    private val members = live.value.getMembers()
+    private val maxWidth = members.maxOf { fontExtraSmall.width(it.string) } + 4
+    private val popupItems = members.mapIndexed { index, member ->
+        object : Widget(), Clickable {
+            override fun click(button: Int): Clickable.Action {
+                if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+                    live.value = member
+                    popup = false
+                }
+                return Clickable.Action.NONE
+            }
+
+            fun updateBounds(x: Int, y: Int) {
+                bounds = Bounds(x, y + 2 + index * 10, maxWidth, 10)
+            }
+        }
+    }
+
+    override fun render(graphics: GuiGraphicsExtractor, x: Int, y: Int, width: Int) {
+        val height = 10
+        val ax = x - maxWidth
+        val ay = y - 2
+        bounds = Bounds(ax, ay, maxWidth, height)
+
+        val fillColor = lerpColor(0, 0x22FFFFFF, popupProgress)
+        val outlineColor = if (popup) HOVERED_OUTLINE_COLOR else lerpOutlineColor(hoverProgress)
+        graphics.roundedRect(ax, ay, maxWidth, height, fillColor, outlineColor, OUTLINE_WIDTH, 3f)
+
+        val text = live.value.string
+        val textX = ax + ((maxWidth - fontExtraSmall.width(text)) / 2)
+        val textY = y + (FONT_SMALL_HEIGHT / 2) - (FONT_EXTRA_SMALL_HEIGHT / 2)
+        val color = lerpColor(0xDDCCCCCC.toInt(), 0xDDFFFFFF.toInt(), hoverProgress)
+        graphics.text(fontExtraSmall, text, textX, textY, color, false)
+    }
+
+    override fun tick(dt: Float) {
+        popupProgress = if (popup) (popupProgress + dt).coerceAtMost(1f)
+        else (popupProgress - dt).coerceAtLeast(0f)
+    }
+
+    fun renderPopup(graphics: GuiGraphicsExtractor) {
+        if (!popup) return
+        // TODO: animate this shit, tho i don't think i have enough sanity to animate it before rewriting the UI to be better
+
+        val ax = bounds.x
+        val ay = bounds.y2 + 2
+        val outlineColor = HOVERED_OUTLINE_COLOR
+
+        graphics.roundedRect(ax, ay, maxWidth, members.size * 10, 0x60000000, outlineColor, OUTLINE_WIDTH, 3f)
+
+        var py = ay + 2
+        var firstIter = true
+
+        for ([index, member] in members.withIndex()) {
+            popupItems[index].updateBounds(ax, ay)
+            val textX = ax + ((maxWidth - fontExtraSmall.width(member.string)) / 2)
+            val textY = py + (FONT_SMALL_HEIGHT / 2) - (FONT_EXTRA_SMALL_HEIGHT / 2)
+            graphics.text(fontExtraSmall, member.string, textX, textY, 0xDDFFFFFF.toInt(), false)
+
+            if (firstIter) firstIter = false
+            else graphics.rect(ax.toFloat(), py - 2f, maxWidth.toFloat(), 0.5f, HOVERED_OUTLINE_COLOR)
+
+            py += 10
+        }
+    }
+
+    override fun click(button: Int): Clickable.Action {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) popup = !popup
+        return Clickable.Action.NONE
+    }
+
+    override fun getVisibleChildren(): List<Widget> = if (popup) popupItems else emptyList()
+
+    fun clickPopupItem(event: net.minecraft.client.input.MouseButtonEvent): Boolean {
+        if (!popup) return false
+        val item = popupItems.firstOrNull { it.bounds.isInBounds(event) } ?: return false
+        item.click(event.button())
+        return true
+    }
 }
 
 class BooleanSettingWidget(setting: BooleanSetting) : SettingWidget<Boolean>(setting), Hoverable, Clickable {
@@ -262,4 +344,8 @@ class BooleanSettingWidget(setting: BooleanSetting) : SettingWidget<Boolean>(set
         enableProgress =
             if (live.value) (enableProgress + dt).coerceAtMost(1f) else (enableProgress - dt).coerceAtLeast(0f)
     }
+}
+
+class BlockListSettingWidget(setting: BlockListSetting) : SettingWidget<MutableList<Block>>(setting) {
+    override fun render(graphics: GuiGraphicsExtractor, x: Int, y: Int, width: Int) {}
 }

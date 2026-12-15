@@ -13,15 +13,16 @@ class RootWidget : Widget() {
         CategoryWidget(
             category.toString(),
             Lifestolen.modules.filter { it.category == category }.map { mod ->
-                ModuleWidget(mod, mod.settings.map { setting ->
-                    when (setting) {
-                        is KeybindSetting -> KeybindSettingWidget(setting)
-                        is NumberSetting<*> -> NumberSettingWidget(setting)
-                        is IntRangeSetting -> IntRangeSettingWidget(setting)
-                        is BooleanSetting -> BooleanSettingWidget(setting)
-                        is ColorSetting -> ColorSettingWidget(setting)
-                        is BlockListSetting -> BlockListSettingWidget(setting)
-                        else -> error("Unsupported setting type: ${setting.javaClass.name}")
+                ModuleWidget(mod, mod.settings.filter { it.id != "Enabled" }.map {
+                    when (it) {
+                        is KeybindSetting -> KeybindSettingWidget(it)
+                        is NumberSetting<*> -> NumberSettingWidget(it)
+                        is IntRangeSetting -> IntRangeSettingWidget(it)
+                        is BooleanSetting -> BooleanSettingWidget(it)
+                        is EnumSetting<*> -> EnumSettingWidget(it)
+                        is ColorSetting -> ColorSettingWidget(it)
+                        is BlockListSetting -> BlockListSettingWidget(it)
+                        else -> error("Unsupported setting type: ${it.javaClass.name}")
                     } as SettingWidget<*>
                 })
             },

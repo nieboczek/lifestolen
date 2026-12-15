@@ -51,10 +51,15 @@ class CategoryWidget(val name: String, val modules: List<ModuleWidget>) : Widget
         )
 
         var moduleY = moduleStartY
+        val popupWidgets = mutableListOf<EnumSettingWidget<*>>()
+
         for (module in modules) {
-            module.render(graphics, categoryX + moduleHPadding, moduleY, moduleWidth, moduleHeight)
+            val popups = module.render(graphics, categoryX + moduleHPadding, moduleY, moduleWidth, moduleHeight)
+            popupWidgets.addAll(popups)
             moduleY += moduleVPadding + moduleHeight + module.computeExpandedHeight()
         }
+
+        popupWidgets.forEach { it.renderPopup(graphics) }
     }
 
     override fun getVisibleChildren() = modules
