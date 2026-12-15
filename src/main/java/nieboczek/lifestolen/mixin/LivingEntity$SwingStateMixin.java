@@ -25,7 +25,7 @@ public abstract class LivingEntity$SwingStateMixin {
         if (Lifestolen.INSTANCE.getKillSwitch()) return;
 
         VisualsModule visuals = VisualsModule.INSTANCE;
-        if (visuals.isDisabled()) return;
+        if (visuals.isDisabled() || !visuals.getSwingAnimation().isSpin()) return;
 
         if (ticks >= visuals.getSwingDuration()) {
             start(hand, animation, durationTicks);
@@ -41,7 +41,7 @@ public abstract class LivingEntity$SwingStateMixin {
         if (Lifestolen.INSTANCE.getKillSwitch()) return original;
 
         VisualsModule visuals = VisualsModule.INSTANCE;
-        if (visuals.isDisabled()) return original;
+        if (visuals.isDisabled() || !visuals.getSwingAnimation().isSpin()) return original;
 
         return visuals.getSwingDuration() * 2; // times 2 since the code then divides by 2
     }

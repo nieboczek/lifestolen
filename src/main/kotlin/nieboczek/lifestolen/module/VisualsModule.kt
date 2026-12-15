@@ -55,6 +55,8 @@ object VisualsModule : Module("Visuals", Category.VISUALS) {
         SIDEWAYS_SPIN("Sideways Spin"),
         SIDEWAYS("Sideways");
 
+        fun isSpin() = this == FORWARD_SPIN || this == SIDEWAYS_SPIN
+
         override fun getMembers() = members
 
         companion object {
