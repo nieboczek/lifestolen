@@ -44,7 +44,7 @@ object VisualsModule : Module("Visuals", Category.VISUALS) {
 
         if (swingAnimation == SwingAnimation.SIDEWAYS || swingAnimation == SwingAnimation.SIDEWAYS_SPIN) {
             poseStack.rotate(Axis.XP, 15f * Mth.DEG_TO_RAD)
-            poseStack.rotate(Axis.ZP, Mth.HALF_PI)
+            poseStack.rotate(Axis.ZP, Mth.HALF_PI * invert)
         }
     }
 
