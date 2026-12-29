@@ -36,7 +36,7 @@ public class LocalPlayerMixin {
             method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getViewVector(F)Lnet/minecraft/world/phys/Vec3;")
     )
-    private static Vec3 pick(Vec3 original, Entity cameraEntity, double blockInteractionRange, double entityInteractionRange, float partialTick) {
+    private static Vec3 pick(Vec3 original, Entity cameraEntity, double blockInteractionRange, double entityInteractionRange, float partialTicks) {
         if (cameraEntity != Minecraft.getInstance().player) return original;
         var rotation = RotationUtil.INSTANCE.getLerpedRotation();
         return rotation != null ? Vec3.directionFromRotation(rotation.getX(), rotation.getY()) : original;

@@ -25,7 +25,7 @@ object CommandExecutor {
         val parts = noPrefix.split(" ")
         val root = Commands.commands.find { it.name == parts[0] } ?: return
 
-        val (current, i) = traverseSubcommands(root, parts)
+        val [current, i] = traverseSubcommands(root, parts)
         val remaining = parts.drop(i)
         val resolvedArgs = mutableListOf<Argument>()
         var argIdx = 0
@@ -57,7 +57,7 @@ object CommandExecutor {
         val completeTokens = (if (tailIsWhitespace) tokens else tokens.dropLast(1)).filter { it.isNotEmpty() }
 
         var current = Commands.commands.find { it.name == completeTokens.getOrNull(0) } ?: return null
-        val (resolved, idx) = traverseSubcommands(current, completeTokens)
+        val [resolved, idx] = traverseSubcommands(current, completeTokens)
         current = resolved
 
         val remaining = completeTokens.drop(idx)
@@ -102,15 +102,14 @@ object CommandExecutor {
         val resolved = Commands.commands.find { it.name == completeTokens[0] }
             ?: return Suggestions.empty()
 
-        val (traversed, i) = traverseSubcommands(resolved, completeTokens)
+        val [traversed, i] = traverseSubcommands(resolved, completeTokens)
         if (i < completeTokens.size) return Suggestions.empty()
-        var current = traversed
 
         val builder = FilteredSuggestionBuilder(text, prefixLength + start)
-        current.subcommands.forEach { builder.suggest(it.name) }
+        traversed.subcommands.forEach { builder.suggest(it.name) }
 
-        if (current.arguments.isNotEmpty()) {
-            current.arguments[0].suggest(builder)
+        if (traversed.arguments.isNotEmpty()) {
+            traversed.arguments[0].suggest(builder)
         }
 
         return builder.buildFuture()

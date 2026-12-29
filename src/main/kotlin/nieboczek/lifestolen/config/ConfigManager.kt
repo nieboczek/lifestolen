@@ -74,7 +74,7 @@ object ConfigManager {
         builder.text(';').newLine()
 
         // Modules
-        for ((id, serializer) in serializers) {
+        for ([id, serializer] in serializers) {
             builder.indented().text(id).text(" = ")
             serializer.serialize(builder)
             builder.text(';').newLine()

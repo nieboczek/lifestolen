@@ -7,7 +7,7 @@ import nieboczek.lifestolen.config.serializer.lang.TokenType
 class StringSerializer : Serializer<String>() {
     override fun serialize(value: String, builder: SerializedStringBuilder) {
         builder.text('"')
-        for (i in 0..<value.length) {
+        for (i in value.indices) {
             when (val c = value[i]) {
                 '\\', '"' -> builder.text('\\').text(c)
                 '\n' -> builder.text('\\').text('n')

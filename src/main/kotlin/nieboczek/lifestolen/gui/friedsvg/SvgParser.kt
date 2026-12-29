@@ -23,7 +23,7 @@ object SvgParser {
     fun clearCache() = cache.clear()
 
     fun parse(source: Identifier): SvgHandle {
-        val (bytes, uriString) = readBytes(source) ?: return invalidHandle()
+        val [bytes, uriString] = readBytes(source) ?: return invalidHandle()
 
         val hash = digestThreadLocal.get().digest(bytes)
         val hashHex = hash.joinToString("") { "%02x".format(it) }

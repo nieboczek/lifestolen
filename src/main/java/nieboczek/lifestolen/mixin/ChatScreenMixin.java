@@ -22,9 +22,10 @@ public class ChatScreenMixin {
     @Inject(method = "handleChatInput", at = @At("HEAD"), cancellable = true)
     private void handleChatInput(String msg, boolean addToRecent, CallbackInfo ci) {
         Lifestolen mod = Lifestolen.INSTANCE;
+        String cmdPrefix = mod.getCfg().getCommandPrefix();
 
-        if (msg.startsWith(mod.getCfg().getCommandPrefix())) {
-            String command = msg.substring(mod.getCfg().getCommandPrefix().length());
+        if (msg.startsWith(cmdPrefix)) {
+            String command = msg.substring(cmdPrefix.length());
             if (mod.getKillSwitch() && !command.trim().equals("kys")) return;
 
             CommandExecutor.INSTANCE.tryExecute(command);
@@ -48,7 +49,7 @@ public class ChatScreenMixin {
             if (idx >= max || idx < 0) return max;
 
             String s = recent.get(idx);
-            if (s != null && s.startsWith(prefix)) {
+            if (s.startsWith(prefix)) {
                 idx += dir;
                 continue;
             }

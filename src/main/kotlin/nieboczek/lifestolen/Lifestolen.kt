@@ -69,7 +69,7 @@ object Lifestolen : ClientModInitializer {
                 }
             }
         } else {
-            modules.forEach { if (killSwitchedModules.contains(it)) it.toggle() }
+            killSwitchedModules.forEach { it.toggle() }
             killSwitchedModules.clear()
         }
     }

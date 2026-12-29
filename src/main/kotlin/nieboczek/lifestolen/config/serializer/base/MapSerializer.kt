@@ -11,11 +11,11 @@ class MapSerializer<K, V>(
     override fun serialize(value: MutableMap<K, V>, builder: SerializedStringBuilder) {
         builder.text('{').newLine()
         builder.indent()
-        for (entry in value.entries) {
+        for ((mapK, mapV) in value) {
             builder.indented()
-            keySerializer.serialize(entry.key, builder)
+            keySerializer.serialize(mapK, builder)
             builder.text(" = ")
-            valueSerializer.serialize(entry.value, builder)
+            valueSerializer.serialize(mapV, builder)
             builder.text(';').newLine()
         }
         builder.unindent()

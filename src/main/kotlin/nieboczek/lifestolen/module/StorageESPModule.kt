@@ -77,7 +77,7 @@ object StorageESPModule : Module("Storage ESP", Category.VISUALS) {
         for (cz in (playerChunkZ - chunkRadius)..(playerChunkZ + chunkRadius)) {
             for (cx in (playerChunkX - chunkRadius)..(playerChunkX + chunkRadius)) {
                 val chunk = level.chunkSource.getChunkNow(cx, cz) ?: continue
-                for ((pos, be) in chunk.getBlockEntities()) {
+                for ([pos, be] in chunk.getBlockEntities()) {
                     val type = categorizeBlockEntity(be) ?: continue
                     if (!type.isEnabled() || pos.distSqr(playerPos) > rangeSq) continue
                     blockPositions.add(pos.immutable() to type)
@@ -99,7 +99,7 @@ object StorageESPModule : Module("Storage ESP", Category.VISUALS) {
         val cameraPos = mc.entityRenderDispatcher.camera!!.position()
         val alphaColor = color
 
-        for ((blockPos, type) in blockPositions) {
+        for ([blockPos, _] in blockPositions) {
             val pos = Vec3(
                 blockPos.x - cameraPos.x,
                 blockPos.y - cameraPos.y,

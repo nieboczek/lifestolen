@@ -8,7 +8,7 @@ import java.util.function.Function
 import java.util.function.Supplier
 
 class ClassSerializer<T>(val constructor: Supplier<T>) : Serializer<T>() {
-    private val fields: MutableList<FieldEntry<T, *>> = ArrayList<FieldEntry<T, *>>()
+    private val fields = mutableListOf<FieldEntry<T, *>>()
 
     fun <F> field(
         name: String,

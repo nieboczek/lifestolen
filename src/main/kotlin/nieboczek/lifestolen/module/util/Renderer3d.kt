@@ -5,11 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.BufferBuilder
 import com.mojang.blaze3d.vertex.ByteBufferBuilder
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.renderpearl.api.pipeline.CompareOp
-import com.mojang.renderpearl.api.pipeline.ColorTargetState
-import com.mojang.renderpearl.api.pipeline.DepthStencilState
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
+import com.mojang.renderpearl.api.pipeline.*
 import net.minecraft.client.Camera
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.world.phys.AABB
@@ -222,8 +218,8 @@ object Renderer3d {
         )
 
         for (i in edges.indices step 2) {
-            val (xStart, yStart, zStart) = edges[i]
-            val (xEnd, yEnd, zEnd) = edges[i + 1]
+            val [xStart, yStart, zStart] = edges[i]
+            val [xEnd, yEnd, zEnd] = edges[i + 1]
 
             val normal = Vector3f(0f, 1f, 0f)
             builder.addVertex(xStart, yStart, zStart).setColor(color).setNormal(normal.x, normal.y, normal.z)

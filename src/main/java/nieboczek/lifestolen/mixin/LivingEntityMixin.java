@@ -5,7 +5,6 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import nieboczek.lifestolen.Lifestolen;
 import nieboczek.lifestolen.module.VisualsModule;
 import nieboczek.lifestolen.module.util.RotationUtil;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,8 +14,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public class LivingEntityMixin {
     @ModifyReturnValue(method = "getModifiedSwingDuration", at = @At("RETURN"))
     private int getModifiedSwingDuration(int original) {
-        if (Lifestolen.INSTANCE.getKillSwitch()) return original;
-
         VisualsModule visuals = VisualsModule.INSTANCE;
         if (visuals.isDisabled()) return original;
 
