@@ -29,7 +29,8 @@ object TracersModule : Module("Tracers", Category.VISUALS) {
         val camPos = cam.position()
         val partial = Renderer3d.tickDelta
 
-        val eyeVec = computeEyeVector()
+        val forward = cam.forwardVector()
+        val eyeVec = Vector3f(forward.x(), forward.y(), forward.z())
 
         for (entity in entities) {
             val entityPos = entity.position()
@@ -49,10 +50,5 @@ object TracersModule : Module("Tracers", Category.VISUALS) {
                 Renderer3d.drawLineWithWidth(color, lineWidth, posVec, topVec)
             }
         }
-    }
-
-    private fun computeEyeVector(): Vector3f {
-        val look = player.lookAngle
-        return Vector3f(look.x.toFloat(), look.y.toFloat(), look.z.toFloat())
     }
 }
