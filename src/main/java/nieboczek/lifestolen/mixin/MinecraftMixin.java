@@ -2,6 +2,7 @@ package nieboczek.lifestolen.mixin;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
+import nieboczek.lifestolen.module.CriticalsModule;
 import nieboczek.lifestolen.module.FreeCamModule;
 import nieboczek.lifestolen.module.KillAuraModule;
 import org.spongepowered.asm.mixin.Final;
@@ -22,6 +23,7 @@ public class MinecraftMixin {
     private void tick(CallbackInfo ci) {
         // If handleKeybinds won't be called, call it instead of it
         if (gui.screen() != null || gui.overlay() != null) {
+            CriticalsModule.INSTANCE.processPendingAttack();
             KillAuraModule.INSTANCE.callQueuedAttack();
         }
     }
@@ -31,6 +33,7 @@ public class MinecraftMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z")
     )
     private void handleKeybinds(CallbackInfo ci) {
+        CriticalsModule.INSTANCE.processPendingAttack();
         KillAuraModule.INSTANCE.callQueuedAttack();
     }
 

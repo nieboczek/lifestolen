@@ -21,9 +21,12 @@ object KillAuraModule : Module("Kill Aura", Category.COMBAT) {
 
     fun callQueuedAttack() {
         if (isEnabled() && queuedAttack != null && mc.gameMode != null) {
-            mc.gameMode!!.attack(player, queuedAttack!!)
-            player.swing(InteractionHand.MAIN_HAND, player.mainHandItem.attackAnimation, false)
-            queuedAttack = null
+            val target = queuedAttack!!
+            val attacked = CriticalsModule.executeAttack {
+                mc.gameMode!!.attack(player, target)
+                player.swing(InteractionHand.MAIN_HAND, player.mainHandItem.attackAnimation, false)
+            }
+            if (attacked) queuedAttack = null
         }
     }
 

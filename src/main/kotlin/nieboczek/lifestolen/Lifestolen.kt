@@ -41,6 +41,7 @@ object Lifestolen : ClientModInitializer {
     fun reset() {
         if (FreeCamModule.isEnabled()) FreeCamModule.toggle()
         RotationUtil.reset()
+        CriticalsModule.reset()
     }
 
     fun render3d() {
@@ -87,6 +88,7 @@ object Lifestolen : ClientModInitializer {
 
     private fun clientStarted() {
         modules.add(KillAuraModule)
+        modules.add(CriticalsModule)
         modules.add(AutoTotemModule)
         modules.add(AutoWebModule)
         modules.add(AutoTrapModule)
