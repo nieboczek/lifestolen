@@ -139,15 +139,6 @@ object Renderer3d {
         return Vec3(newX, newY, newZ)
     }
 
-    fun drawLine(argb: Int, from: Vector3f, to: Vector3f) {
-        val builder = activeBuilder ?: return
-        hasVertices = true
-        val normal = computeNormal(from, to)
-        builder.addVertex(from.x, from.y, from.z).setColor(argb).setNormal(normal.x, normal.y, normal.z)
-            .setLineWidth(1f)
-        builder.addVertex(to.x, to.y, to.z).setColor(argb).setNormal(normal.x, normal.y, normal.z).setLineWidth(1f)
-    }
-
     fun drawLineWithWidth(argb: Int, width: Float, from: Vector3f, to: Vector3f) {
         val builder = activeBuilder ?: return
         hasVertices = true

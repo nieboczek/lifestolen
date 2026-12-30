@@ -11,7 +11,7 @@ object TracersModule : Module("Tracers", Category.VISUALS) {
     private val range by double("Range", 128.0, 8.0..512.0, "blocks", 0.1)
     private val showOnlyPlayers by boolean("Show Only Players")
     private val color by color("Color", 0xFF00A0FF.toInt())
-    private val lineWidth by float("Line Width", 2f, 0.5f..8f, step = 0.1f)
+    private val lineWidth by float("Line Width", 2f, 0.1f..4f, step = 0.1f)
 
     override fun render3d() {
         val maxDistSq = range * range
@@ -39,16 +39,8 @@ object TracersModule : Module("Tracers", Category.VISUALS) {
             val ey = (entityOldPos.y + (entityPos.y - entityOldPos.y) * partial - camPos.y).toFloat()
             val ez = (entityOldPos.z + (entityPos.z - entityOldPos.z) * partial - camPos.z).toFloat()
 
-            val posVec = Vector3f(ex, ey, ez)
-            val topVec = Vector3f(ex, ey + entity.bbHeight, ez)
-
-            if (lineWidth <= 1.01f) {
-                Renderer3d.drawLine(color, eyeVec, posVec)
-                Renderer3d.drawLine(color, posVec, topVec)
-            } else {
-                Renderer3d.drawLineWithWidth(color, lineWidth, eyeVec, posVec)
-                Renderer3d.drawLineWithWidth(color, lineWidth, posVec, topVec)
-            }
+            val entityEyeVec = Vector3f(ex, ey + entity.eyeHeight, ez)
+            Renderer3d.drawLineWithWidth(color, lineWidth, eyeVec, entityEyeVec)
         }
     }
 }
