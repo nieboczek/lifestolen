@@ -34,6 +34,10 @@ object Renderer3d {
     private var quadBuilder: BufferBuilder? = null
     private var quadHasVertices = false
 
+    private val quadDepthByteBufferBuilder = ByteBufferBuilder(0x200000)
+    private var quadDepthBuilder: BufferBuilder? = null
+    private var quadDepthHasVertices = false
+
     private val linePipeline: RenderPipeline = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
         .withLocation(Lifestolen.identifier("lines"))
         .withColorTargetState(ColorTargetState.DEFAULT)
@@ -45,6 +49,11 @@ object Renderer3d {
         .withDepthStencilState(DepthStencilState(CompareOp.ALWAYS_PASS, false))
         .build()
 
+    private val quadDepthPipeline: RenderPipeline = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+        .withLocation(Lifestolen.identifier("quads_depth"))
+        .withDepthStencilState(DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+        .build()
+
     fun setViewMatrix(matrix: Matrix4f) {
         viewMatrix.set(matrix)
     }
@@ -54,6 +63,7 @@ object Renderer3d {
         camera = cam
         byteBufferBuilder.clear()
         quadByteBufferBuilder.clear()
+        quadDepthByteBufferBuilder.clear()
         activeBuilder = BufferBuilder(
             byteBufferBuilder,
             PrimitiveTopology.LINES,
@@ -64,8 +74,14 @@ object Renderer3d {
             PrimitiveTopology.QUADS,
             DefaultVertexFormat.POSITION_COLOR
         )
+        quadDepthBuilder = BufferBuilder(
+            quadDepthByteBufferBuilder,
+            PrimitiveTopology.QUADS,
+            DefaultVertexFormat.POSITION_COLOR
+        )
         hasVertices = false
         quadHasVertices = false
+        quadDepthHasVertices = false
     }
 
     fun endFrame() {
@@ -130,6 +146,7 @@ object Renderer3d {
 
         flush(activeBuilder.also { activeBuilder = null }, linePipeline, hasVertices)
         flush(quadBuilder.also { quadBuilder = null }, quadPipeline, quadHasVertices)
+        flush(quadDepthBuilder.also { quadDepthBuilder = null }, quadDepthPipeline, quadDepthHasVertices)
     }
 
     fun computeSmoothRelativeToCameraPos(oldPos: Vec3, pos: Vec3, cameraPos: Vec3): Vec3 {
@@ -217,6 +234,38 @@ object Renderer3d {
                 .setLineWidth(lineWidth)
             builder.addVertex(xEnd, yEnd, zEnd).setColor(color).setNormal(normal.x, normal.y, normal.z)
                 .setLineWidth(lineWidth)
+        }
+    }
+
+    fun renderConeFill(
+        baseRadius: Float,
+        height: Float,
+        segments: Int,
+        color: Int,
+        pos: Vec3
+    ) {
+        val builder = quadDepthBuilder ?: return
+        quadDepthHasVertices = true
+
+        val cx = pos.x.toFloat()
+        val cy = pos.y.toFloat()
+        val cz = pos.z.toFloat()
+        val apexY = cy + height
+
+        for (i in 0..<segments) {
+            val angle1 = (2.0 * Math.PI * i / segments).toFloat()
+            val angle2 = (2.0 * Math.PI * (i + 1) / segments).toFloat()
+
+            val x1 = cos(angle1) * baseRadius + cx
+            val z1 = sin(angle1) * baseRadius + cz
+            val x2 = cos(angle2) * baseRadius + cx
+            val z2 = sin(angle2) * baseRadius + cz
+
+            // Degenerate quad acts as the triangle (apex, base1, base2).
+            builder.addVertex(cx, apexY, cz).setColor(color)
+            builder.addVertex(x1, cy, z1).setColor(color)
+            builder.addVertex(x2, cy, z2).setColor(color)
+            builder.addVertex(cx, apexY, cz).setColor(color)
         }
     }
 

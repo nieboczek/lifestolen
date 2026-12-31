@@ -107,6 +107,7 @@ object Lifestolen : ClientModInitializer {
         modules.add(TracersModule)
         modules.add(ESPModule)
         modules.add(StorageESPModule)
+        modules.add(ChinaHatModule)
         modules.add(FullBrightModule)
         modules.add(XRayModule)
 
