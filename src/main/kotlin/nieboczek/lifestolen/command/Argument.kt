@@ -12,7 +12,7 @@ class Argument(val name: String, val type: Type, val value: String = "") {
             Type.MODULE -> builder.suggest(Lifestolen.modules.map { it.id })
             Type.CONFIG_KEY -> builder.suggest("CommandPrefix", "TransformInput")
             Type.FRIENDS -> builder.suggest(Lifestolen.cfg.friends)
-            Type.DEBUG_MODE -> builder.suggest("ui", "screen")
+            Type.DEBUG_MODE -> builder.suggest("screen")
             else -> {}
         }
     }

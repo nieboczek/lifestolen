@@ -6,7 +6,6 @@ import net.minecraft.network.chat.FormattedText
 import nieboczek.lifestolen.command.Commands
 import nieboczek.lifestolen.gui.Fonts
 import nieboczek.lifestolen.gui.render.blurredRoundedRect
-import nieboczek.lifestolen.gui.widget.ScreenState
 import nieboczek.lifestolen.module.Module
 import kotlin.math.min
 
@@ -63,8 +62,8 @@ object Notifications {
                 notifWidth,
                 notifHeight,
                 withAlpha(0x92000000.toInt(), slideProgress),
-                withAlpha(ScreenState.OUTLINE_COLOR, slideProgress),
-                ScreenState.OUTLINE_WIDTH,
+                withAlpha(0x92888888.toInt(), slideProgress),
+                2,
                 4f,
                 16f,
             )

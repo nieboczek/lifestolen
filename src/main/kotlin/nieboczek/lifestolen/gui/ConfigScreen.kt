@@ -5,12 +5,12 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 import nieboczek.lifestolen.Lifestolen
 import nieboczek.lifestolen.gui.widget.*
-import java.awt.Color
 
 class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.literal(Lifestolen.CLIENT_NAME)) {
     companion object {
@@ -20,15 +20,9 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
     private var currentlyHovered = ArrayList<Hoverable>(4)
     private var currentlyCapturing: KeyCapturer? = null
     private var currentlyDragging: Draggable? = null
-    private var rainbowColorOffset = 0f
 
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
         ScreenState.guiScale = minecraft.window.guiScale.toFloat()
-
-        rainbowColorOffset += a
-        val hue = (rainbowColorOffset % 60f) / 60f
-        ScreenState.rainbowColor = Color.HSBtoRGB(hue, 0.5f, 1f)
-        ScreenState.darkRainbowColor = Color.HSBtoRGB(hue, 0.5f, 0.75f)
 
         val dt = a / 5f  // dt is a portion of 250ms, so all actions will animate in 250ms
         walkWidgets {
@@ -48,7 +42,7 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
             return@walkWidgets false
         }
 
-        rootWidget.render(graphics, width)
+        rootWidget.render(graphics)
     }
 
     override fun keyPressed(event: KeyEvent): Boolean {
@@ -61,9 +55,22 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
             return true
         }
 
+        if (rootWidget.searchFocused) {
+            rootWidget.handleSearchKey(event)
+            return true
+        }
+
         val guiKey = KeyMappingHelper.getBoundKeyOf(minecraft.options.keySocialInteractions).value
         if (event.key == guiKey || event.isEscape) onClose()
         return true
+    }
+
+    override fun charTyped(event: CharacterEvent): Boolean {
+        if (rootWidget.searchFocused) {
+            if (event.isAllowedChatCharacter) rootWidget.handleSearchChar(event.codepointAsString())
+            return true
+        }
+        return super.charTyped(event)
     }
 
     override fun mouseMoved(x: Double, y: Double) {
@@ -71,7 +78,7 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
         currentlyHovered.clear()
 
         walkWidgets {
-            if (it is Hoverable && it.bounds.isInBounds(x, y)) {
+            if (it is Hoverable && canInteract(it, x, y)) {
                 it.hovered = true
                 currentlyHovered.add(it)
             }
@@ -81,11 +88,10 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         if (currentlyCapturing != null) return true
+        rootWidget.searchFocused = false
 
         var popupItemClicked = false
         walkWidgets {
-            // This is absolutely terrible that we do this instead of Z-indexes but this is like the last time I'm
-            // touching this UI before rewriting to something (hopefully) better
             if (it is EnumSettingWidget<*> && it.clickPopupItem(event)) {
                 popupItemClicked = true
                 return@walkWidgets true
@@ -95,7 +101,7 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
         if (popupItemClicked) return true
 
         walkWidgets {
-            if (it is Clickable && it.bounds.isInBounds(event)) {
+            if (it is Clickable && canInteract(it, event.x, event.y)) {
                 val action = it.click(event.button())
 
                 if (action == Clickable.Action.CAPTURE_KEY) {
@@ -108,7 +114,7 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
 
                 return@walkWidgets true
             }
-            if (it is Draggable && it.bounds.isInBounds(event)) {
+            if (it is Draggable && canInteract(it, event.x, event.y)) {
                 currentlyDragging = it
                 it.dragging = true
                 it.drag(event.x, event.y)
@@ -136,11 +142,12 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
     }
 
     override fun mouseScrolled(x: Double, y: Double, scrollX: Double, scrollY: Double): Boolean {
-        rootWidget.scroll(scrollY)
+        rootWidget.scroll(x, y, scrollY)
         return true
     }
 
     override fun onClose() {
+        rootWidget.searchFocused = false
         walkWidgets {
             if (it is Hoverable) {
                 it.hoverProgress = 0f
@@ -149,6 +156,12 @@ class ConfigScreen : Screen(Minecraft.getInstance(), Fonts.font, Component.liter
             return@walkWidgets false
         }
         super.onClose()
+    }
+
+    private fun canInteract(widget: Widget, x: Double, y: Double): Boolean {
+        if (!widget.bounds.isInBounds(x, y)) return false
+        if (widget.clipToContent && !rootWidget.contentViewport.isInBounds(x, y)) return false
+        return true
     }
 
     private fun walkWidgets(walker: (Widget) -> Boolean) {

@@ -50,7 +50,14 @@ class PixelBlitRenderState(
     }
 }
 
-fun GuiGraphicsExtractor.blitPixel(texture: Identifier, x: Int, y: Int, width: Int, height: Int) {
+fun GuiGraphicsExtractor.blitPixel(
+    texture: Identifier,
+    x: Int,
+    y: Int,
+    width: Int,
+    height: Int,
+    color: Int = -1,
+) {
     val texture = Minecraft.getInstance().textureManager.getTexture(texture)
     guiRenderState.addGuiElement(
         PixelBlitRenderState(
@@ -64,7 +71,7 @@ fun GuiGraphicsExtractor.blitPixel(texture: Identifier, x: Int, y: Int, width: I
             1f,
             0f,
             1f,
-            -1,
+            color,
             scissorStack.peek()
         )
     )

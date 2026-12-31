@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="life" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff4965"/>
+      <stop offset="100%" stop-color="#a50030"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#life)" d="M5 3H9V5H11V7H13V5H15V3H19V5H21V11H19V15H17V17H15V19H13V21H11V19H9V17H7V15H5V11H3V5H5Z"/>
+  <path fill="#ff91a1" d="M5 5H9V7H7V9H5Z"/>
+  <path fill="#ff91a1" d="M15 5H19V7H17V9H15Z"/>
+  <path fill="#e8fff5" d="M17 7H19V9H17V11H15V13H13V15H11V17H9V19H7V17H9V15H11V13H13V11H15V9H17Z"/>
+  <path fill="#39e6a0" d="M3 17H5V19H7V21H3Z"/>
+</svg>
