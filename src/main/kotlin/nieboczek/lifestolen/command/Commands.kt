@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Style
 import nieboczek.lifestolen.Lifestolen
 import nieboczek.lifestolen.gui.notification.Notifications
 import nieboczek.lifestolen.gui.widget.ScreenState
-import nieboczek.lifestolen.module.util.Renderer2d
+import nieboczek.lifestolen.module.HUDModule
 
 object Commands {
     private val colorStyle = Style.EMPTY.withColor(0xBBAAE0)
@@ -108,20 +108,6 @@ object Commands {
                 val value = it.getString("value")
 
                 when (key.lowercase()) {
-                    "renderclientbrandtext" -> {
-                        val bl = value.toBoolean()
-                        Lifestolen.cfg.renderClientBrandText = bl
-
-                        Notifications.add(
-                            FormattedText.composite(
-                                FormattedText.of("Set "),
-                                FormattedText.of("RenderClientBrandText", colorStyle),
-                                FormattedText.of(" to "),
-                                formattedBoolean(bl, "true", "false"),
-                            )
-                        )
-                    }
-
                     "commandprefix" -> {
                         Lifestolen.cfg.commandPrefix = value
 
@@ -175,7 +161,7 @@ object Commands {
         Command("debug").argument(Argument("mode", Argument.Type.DEBUG_MODE)).executes {
             val mode = it.getString("mode")
             if (mode == "ui") ScreenState.debug = !ScreenState.debug
-            else if (mode == "screen") Renderer2d.debugScreen = !Renderer2d.debugScreen
+            else if (mode == "screen") HUDModule.debugScreen = !HUDModule.debugScreen
         }.register()
     }
 

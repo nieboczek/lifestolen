@@ -10,13 +10,13 @@ import nieboczek.lifestolen.config.serializer.base.IntSerializer
 import nieboczek.lifestolen.gui.notification.Notifications
 import nieboczek.lifestolen.titleCaseToPascalCase
 
-abstract class Module(val name: String, val category: Category) {
+abstract class Module(val name: String, val category: Category, enabledByDefault: Boolean = false) {
     val id = name.titleCaseToPascalCase()
     val mc = Minecraft.getInstance()
     val player get() = mc.player!!
     val settings = mutableListOf<Setting<*>>()
 
-    private var enabled by boolean("Enabled", false)
+    private var enabled by boolean("Enabled", enabledByDefault)
     private var keybind by addSetting(KeybindSetting())
     private var bindHeld = false
 

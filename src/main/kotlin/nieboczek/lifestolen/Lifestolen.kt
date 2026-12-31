@@ -101,6 +101,7 @@ object Lifestolen : ClientModInitializer {
         modules.add(BoatFlyModule)
         modules.add(ScaffoldModule)
 
+        modules.add(HUDModule)
         modules.add(VisualsModule)
         modules.add(FreeCamModule)
         modules.add(TracersModule)

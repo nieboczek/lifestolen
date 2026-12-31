@@ -9,7 +9,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import nieboczek.lifestolen.Lifestolen;
-import nieboczek.lifestolen.module.util.Renderer2d;
+import nieboczek.lifestolen.module.HUDModule;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -22,7 +22,7 @@ public class GuiMixin {
     public GuiGraphicsExtractor render(
             GuiGraphicsExtractor original, @Local(name = "deltaTracker", argsOnly = true) DeltaTracker deltaTracker
     ) {
-        Renderer2d.INSTANCE.render(original, deltaTracker.getGameTimeDeltaTicks());
+        HUDModule.INSTANCE.render(original, deltaTracker.getGameTimeDeltaTicks());
         return original;
     }
 
