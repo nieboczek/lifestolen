@@ -3,11 +3,11 @@ package nieboczek.lifestolen.module
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponents
+import net.minecraft.network.protocol.game.ServerboundContainerClosePacket
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.ContainerInput
-import net.minecraft.world.inventory.InventoryMenu
 
 object AutoTotemModule : Module("Auto Totem", Category.COMBAT) {
     private val healthThreshold by int("Health Threshold", 12, 0..40)
@@ -58,17 +58,12 @@ object AutoTotemModule : Module("Auto Totem", Category.COMBAT) {
                 connection.send(ServerboundSetCarriedItemPacket(originalSlot))
             }
         } else {
-            if (player.containerMenu.containerId != 0) return
-
-            val gameMode = mc.gameMode ?: return
+            val player = player
             val containerId = player.containerMenu.containerId
-            val offhandEmpty = player.offhandItem.isEmpty
+            if (containerId != 0) return
 
-            gameMode.handleContainerInput(containerId, slot, 0, ContainerInput.PICKUP, player)
-            gameMode.handleContainerInput(containerId, InventoryMenu.SHIELD_SLOT, 0, ContainerInput.PICKUP, player)
-            if (!offhandEmpty) {
-                gameMode.handleContainerInput(containerId, slot, 0, ContainerInput.PICKUP, player)
-            }
+            mc.gameMode!!.handleContainerInput(containerId, slot, 40, ContainerInput.SWAP, player)
+            connection.send(ServerboundContainerClosePacket(containerId))
         }
     }
 }
