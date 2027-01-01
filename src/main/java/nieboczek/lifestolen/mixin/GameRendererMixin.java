@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.CrossFrameResourcePool;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
@@ -14,6 +15,7 @@ import nieboczek.lifestolen.module.FreeCamModule;
 import nieboczek.lifestolen.module.TracersModule;
 import nieboczek.lifestolen.module.util.Renderer3d;
 import nieboczek.lifestolen.module.util.RotationUtil;
+import nieboczek.lifestolen.module.visuals.handchams.HandChamsRenderer;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Final;
@@ -21,6 +23,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -88,5 +91,42 @@ public class GameRendererMixin {
             renderer.render(mainRenderTarget, resourcePool);
             ci.cancel();
         }
+    }
+
+    @Inject(
+            method = "renderItemInHand",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;prepareFrame(Lnet/minecraft/client/renderer/SubmitNodeStorage;)Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;")
+    )
+    private void beginCapture(CallbackInfo ci) {
+        HandChamsRenderer.INSTANCE.beginCapture();
+    }
+
+    @ModifyArg(
+            method = "renderItemInHand",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;createRenderPass(Ljava/util/function/Supplier;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Ljava/util/Optional;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Ljava/util/OptionalDouble;)Lcom/mojang/renderpearl/api/commands/RenderPass;"
+            ),
+            index = 1
+    )
+    private GpuTextureView replaceColor(GpuTextureView color) {
+        return HandChamsRenderer.INSTANCE.replaceColor(color);
+    }
+
+    @ModifyArg(
+            method = "renderItemInHand",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;createRenderPass(Ljava/util/function/Supplier;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Ljava/util/Optional;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Ljava/util/OptionalDouble;)Lcom/mojang/renderpearl/api/commands/RenderPass;"
+            ),
+            index = 3
+    )
+    private GpuTextureView replaceDepth(GpuTextureView depth) {
+        return HandChamsRenderer.INSTANCE.replaceDepth(depth);
+    }
+
+    @Inject(method = "renderItemInHand", at = @At("RETURN"))
+    private void finishCapture(CallbackInfo ci) {
+        HandChamsRenderer.INSTANCE.finishCapture();
     }
 }

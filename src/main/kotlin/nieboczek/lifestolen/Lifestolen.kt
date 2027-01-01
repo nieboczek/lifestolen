@@ -16,6 +16,8 @@ import nieboczek.lifestolen.gui.notification.AntiCheatDetector
 import nieboczek.lifestolen.gui.notification.Notifications
 import nieboczek.lifestolen.module.*
 import nieboczek.lifestolen.module.util.RotationUtil
+import nieboczek.lifestolen.module.visuals.handchams.HandChamsModule
+import nieboczek.lifestolen.module.visuals.handchams.HandChamsRenderer
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
@@ -110,6 +112,7 @@ object Lifestolen : ClientModInitializer {
         modules.add(ChinaHatModule)
         modules.add(FullBrightModule)
         modules.add(XRayModule)
+        modules.add(HandChamsModule)
 
         log.info("Loaded {} modules", modules.size)
         cfg = ConfigManager.loadConfig()
@@ -118,6 +121,7 @@ object Lifestolen : ClientModInitializer {
 
     private fun clientStopping() {
         ConfigManager.saveConfig()
+        HandChamsRenderer.clearBuffers()
     }
 
     private fun clientTick(mc: Minecraft) {

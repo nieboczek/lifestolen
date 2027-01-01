@@ -2,6 +2,7 @@ package nieboczek.lifestolen.mixin;
 
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import nieboczek.lifestolen.gui.render.GuiRenderPipelines;
+import nieboczek.lifestolen.module.visuals.handchams.HandChamsPipelines;
 import net.minecraft.client.renderer.ShaderManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,5 +23,6 @@ public class ShaderManagerMixin {
             CallbackInfoReturnable<CompletableFuture<Void>> cir
     ) {
         GuiRenderPipelines ignored = GuiRenderPipelines.INSTANCE;
+        HandChamsPipelines ignored2 = HandChamsPipelines.INSTANCE;
     }
 }

@@ -32,6 +32,7 @@
     "PlayerMixin",
     "PostPassMixin",
     "ScreenMixin",
+    "ShaderHandMixin",
     "ShaderManagerMixin",
     "VisGraphMixin",
     "iris.HandRendererMixin",
